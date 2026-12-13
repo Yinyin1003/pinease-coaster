@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/pinease-ar.css?v=10" />
+  <link rel="stylesheet" href="./css/pinease-ar.css?v=11" />
   <style>
     body {
       min-height: 100vh;
@@ -185,22 +185,22 @@
 
     <main class="gallery-table">
       <section class="coaster-spot">
-        <div class="coaster-frame is-locked" id="coaster-frame" title="拖动旋转杯垫">
+        <div class="coaster-frame" id="coaster-frame" title="拖动旋转杯垫">
           <div class="coaster-disc" id="coaster-disc">
             <img src="./assets/coaster-marker.png" alt="青松纪念杯垫" draggable="false" />
           </div>
         </div>
-        <p id="coaster-whisper" class="coaster-whisper">已固定当前最新演出，方便购票</p>
-        <button id="pause-btn" class="coaster-pause" type="button" hidden>暂停缓缓旋转</button>
+        <p id="coaster-whisper" class="coaster-whisper">拖动或轻转杯垫，翻阅二十四场纽约相聚</p>
+        <button id="pause-btn" class="coaster-pause" type="button">暂停缓缓旋转</button>
       </section>
 
       <article id="event-panel" class="sheet sheet-preview is-zh" aria-live="polite">
         <nav class="sheet-modes" aria-label="View mode">
-          <button id="tab-upcoming" class="mode-tab mode-tab-upcoming is-active" type="button">
+          <button id="tab-upcoming" class="mode-tab mode-tab-upcoming" type="button">
             <span class="mode-dot" aria-hidden="true"></span>
             <span id="tab-upcoming-label">最新演出 · 购票</span>
           </button>
-          <button id="tab-archive" class="mode-tab" type="button">
+          <button id="tab-archive" class="mode-tab is-active" type="button">
             <span id="tab-archive-label">以往活动 · 旋转翻阅</span>
           </button>
         </nav>
@@ -233,12 +233,12 @@
         </div>
 
         <footer class="sheet-foot">
-          <div id="sheet-pager" class="sheet-pager" hidden>
+          <div id="sheet-pager" class="sheet-pager">
             <button id="nav-prev" class="sheet-nav-btn" type="button" aria-label="Previous">←</button>
-            <span id="event-progress">01 / 23</span>
+            <span id="event-progress">01 / 24</span>
             <button id="nav-next" class="sheet-nav-btn" type="button" aria-label="Next">→</button>
           </div>
-          <button id="btn-to-archive" class="sheet-archive-btn" type="button">看以往活动（可旋转） →</button>
+          <button id="btn-to-archive" class="sheet-archive-btn" type="button" hidden>看以往活动（可旋转） →</button>
           <div class="sheet-actions">
             <a id="event-link" class="sheet-link" href="#" target="_blank" rel="noopener">推文</a>
             <a id="event-ticket" class="sheet-ticket" href="#" target="_blank" rel="noopener" hidden>购票 →</a>
@@ -256,11 +256,8 @@
   <script>
     (function () {
       var upcomingEvent = null;
-      var archiveEvents = [];
-      var mode = 'upcoming'; // 'upcoming' (still, ticket-friendly) | 'archive' (rotatable)
-      var pinnedUpcoming = false;
-      var introTimer = null;
-      var INTRO_HOLD_MS = 4500;
+      var carouselEvents = [];
+      var mode = 'archive'; // 'upcoming' (locked stationary for ticketing) | 'archive' (rotatable across all 24 events starting at #024)
       var idx = 0;
       var lang = 'zh';
       var angleDeg = 0;
@@ -327,28 +324,17 @@
         nxt.src = src;
       }
 
-      function clearIntro() {
-        if (introTimer) {
-          clearTimeout(introTimer);
-          introTimer = null;
-        }
-      }
-
-      function pinUpcoming() {
-        pinnedUpcoming = true;
-        clearIntro();
-      }
-
-      function setMode(nextMode, fromUser) {
-        clearIntro();
+      function setMode(nextMode, jumpToPast) {
         if (nextMode === 'upcoming' && upcomingEvent) {
-          if (fromUser !== false) pinnedUpcoming = true;
           mode = 'upcoming';
           accumDeg = 0;
           dragging = false;
         } else {
-          pinnedUpcoming = false;
+          var wasLocked = mode === 'upcoming';
           mode = 'archive';
+          if ((wasLocked || jumpToPast) && carouselEvents.length > 1 && idx === 0) {
+            idx = 1;
+          }
           accumDeg = 0;
         }
         updateStylus();
@@ -356,13 +342,15 @@
       }
 
       function render(animate) {
-        var isUpcoming = mode === 'upcoming' && Boolean(upcomingEvent);
-        var e = isUpcoming ? upcomingEvent : archiveEvents[idx];
+        var isLocked = mode === 'upcoming' && Boolean(upcomingEvent);
+        var e = isLocked ? upcomingEvent : carouselEvents[idx];
         if (!e) return;
+        var isUpcomingEvent = Boolean(e.upcoming || e.ticketUrl);
         var isZh = lang === 'zh';
         panel.classList.toggle('is-zh', isZh);
-        panel.classList.toggle('is-upcoming', isUpcoming);
-        frame.classList.toggle('is-locked', isUpcoming);
+        panel.classList.toggle('is-upcoming', isUpcomingEvent);
+        panel.classList.toggle('is-locked', isLocked);
+        frame.classList.toggle('is-locked', isLocked);
         if (animate) {
           panel.classList.remove('is-swap');
           void panel.offsetWidth;
@@ -370,8 +358,8 @@
         }
 
         tabUpcoming.hidden = !upcomingEvent;
-        tabUpcoming.classList.toggle('is-active', isUpcoming);
-        tabArchive.classList.toggle('is-active', !isUpcoming);
+        tabUpcoming.classList.toggle('is-active', isLocked);
+        tabArchive.classList.toggle('is-active', !isLocked);
         tabUpcomingLabel.textContent = isZh ? '最新演出 · 购票' : 'Upcoming · Tickets';
         tabArchiveLabel.textContent = isZh ? '以往活动 · 旋转翻阅' : 'Archive · Rotate';
 
@@ -380,7 +368,7 @@
 
         document.getElementById('event-number').textContent = 'PINEASE' + e.id;
         var liveEl = document.getElementById('event-live');
-        if (isUpcoming) {
+        if (isUpcomingEvent) {
           liveEl.textContent = isZh ? '正在售票' : 'On Sale';
           liveEl.hidden = false;
         } else {
@@ -409,13 +397,13 @@
         document.getElementById('event-note').textContent = isZh ? (e.summaryZh || e.summary || '') : (e.summary || e.summaryZh || '');
         document.getElementById('event-venue').textContent = isZh ? (e.venueZh || e.venue || '') : (e.venue || e.venueZh || '');
 
-        pagerEl.hidden = isUpcoming;
-        archiveJumpEl.hidden = !isUpcoming;
+        pagerEl.hidden = isLocked;
+        archiveJumpEl.hidden = !isLocked;
         archiveJumpEl.textContent = isZh ? '看以往活动（可旋转） →' : 'Browse archive (rotate) →';
 
-        if (!isUpcoming) {
+        if (!isLocked) {
           document.getElementById('event-progress').textContent =
-            String(idx + 1).padStart(2, '0') + ' / ' + String(archiveEvents.length).padStart(2, '0');
+            String(idx + 1).padStart(2, '0') + ' / ' + String(carouselEvents.length).padStart(2, '0');
         }
 
         var ticket = document.getElementById('event-ticket');
@@ -439,22 +427,22 @@
         }
 
         var wh = document.getElementById('coaster-whisper');
-        if (isUpcoming) {
+        if (isLocked) {
           wh.textContent = isZh ? '最新演出页面已固定静止，方便购票' : 'Pinned on the upcoming concert for easy ticketing';
         } else {
-          wh.textContent = isZh ? '拖动或轻转杯垫，翻阅二十三场往期相聚' : 'Turn the coaster gently to browse 23 past gatherings';
+          wh.textContent = isZh ? '拖动或轻转杯垫，翻阅二十四场纽约相聚' : 'Turn the coaster gently to browse 24 gatherings in New York';
         }
         wh.classList.toggle('is-en', !isZh);
 
-        pauseBtn.hidden = isUpcoming;
+        pauseBtn.hidden = isLocked;
         pauseBtn.textContent = paused
           ? (isZh ? '继续缓缓旋转' : 'Resume slow turn')
           : (isZh ? '暂停缓缓旋转' : 'Pause slow turn');
       }
 
       function step(dir) {
-        if (mode !== 'archive' || !archiveEvents.length) return;
-        idx = (idx + dir + archiveEvents.length) % archiveEvents.length;
+        if (mode !== 'archive' || !carouselEvents.length) return;
+        idx = (idx + dir + carouselEvents.length) % carouselEvents.length;
         track.classList.add('is-snap');
         setTimeout(function () { track.classList.remove('is-snap'); }, 200);
         render(true);
@@ -476,7 +464,7 @@
       function raf(now) {
         var dt = Math.min(0.05, (now - lastTs) / 1000);
         lastTs = now;
-        if (mode === 'archive' && !paused && !dragging && archiveEvents.length) {
+        if (mode === 'archive' && !paused && !dragging && carouselEvents.length) {
           addAngle(dt * 12);
         }
         requestAnimationFrame(raf);
@@ -510,11 +498,9 @@
         addAngle(ev.deltaY * 0.16);
       }, { passive: false });
 
-      tabUpcoming.onclick = function () { setMode('upcoming', true); };
+      tabUpcoming.onclick = function () { setMode('upcoming', false); };
       tabArchive.onclick = function () { setMode('archive', true); };
       archiveJumpEl.onclick = function () { setMode('archive', true); };
-      document.getElementById('event-ticket').addEventListener('pointerdown', pinUpcoming);
-      document.getElementById('event-link').addEventListener('pointerdown', pinUpcoming);
 
       document.getElementById('nav-prev').onclick = function () { angleDeg -= STEP_DEG; accumDeg = 0; updateStylus(); step(-1); };
       document.getElementById('nav-next').onclick = function () { angleDeg += STEP_DEG; accumDeg = 0; updateStylus(); step(1); };
@@ -537,32 +523,19 @@
         .then(function (r) { return r.json(); })
         .then(function (data) {
           var all = (data.events || []).slice().sort(function (a, b) { return b.number - a.number; });
+          carouselEvents = all.slice();
           upcomingEvent = null;
-          archiveEvents = [];
           for (var i = 0; i < all.length; i++) {
-            if (!upcomingEvent && (all[i].upcoming || all[i].ticketUrl)) {
+            if (all[i].upcoming || all[i].ticketUrl) {
               upcomingEvent = all[i];
-            } else {
-              archiveEvents.push(all[i]);
+              break;
             }
           }
-          if (!archiveEvents.length && upcomingEvent) archiveEvents = [upcomingEvent];
-          mode = upcomingEvent ? 'upcoming' : 'archive';
-          idx = 0;
+          mode = 'archive';
+          idx = 0; // Start on #024 as the first rotatable event
           render(false);
           updateStylus();
           requestAnimationFrame(raf);
-
-          // Spotlight the upcoming concert for a few seconds, then glide into rotatable archive
-          if (upcomingEvent) {
-            clearIntro();
-            introTimer = setTimeout(function () {
-              introTimer = null;
-              if (!pinnedUpcoming && mode === 'upcoming') {
-                setMode('archive', false);
-              }
-            }, INTRO_HOLD_MS);
-          }
         });
     })();
   </script>

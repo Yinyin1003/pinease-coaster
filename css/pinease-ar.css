@@ -133,8 +133,8 @@ html, body {
   border-bottom-color: var(--vermilion);
 }
 
-.sheet.is-upcoming .sheet-stylus,
-.sheet.is-upcoming .sheet-track-fill {
+.sheet.is-locked .sheet-stylus,
+.sheet.is-locked .sheet-track-fill {
   opacity: 0 !important;
 }
 

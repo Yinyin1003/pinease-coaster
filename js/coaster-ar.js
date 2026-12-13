@@ -5,7 +5,6 @@
   var SWITCH_COOLDOWN_MS = 460;
   var STEP_DEG = 44;
   var LOST_HIDE_MS = 1200;
-  var INTRO_HOLD_MS = 4500;
   var REMOTE_FEED =
     typeof window !== 'undefined' && window.PINEASE_EVENTS_URL
       ? window.PINEASE_EVENTS_URL
@@ -118,12 +117,9 @@
     init: function () {
       this.allEvents = [];
       this.upcomingEvent = null;
-      this.archiveEvents = [];
-      // 'upcoming' (pinned, never rotates or hides) | 'archive' (rotates with coaster)
+      this.carouselEvents = [];
+      // 'upcoming' (locked stationary for ticketing) | 'archive' (rotatable across all 24 events starting at #024)
       this.mode = 'archive';
-      this.pinnedUpcoming = false;
-      this.hasDoneIntro = false;
-      this._introTimer = null;
       this._pendingUpcoming = false;
       this.loaded = false;
       this.tracking = false;
@@ -171,9 +167,8 @@
       var self = this;
       window.__PINEASE_AR_CTRL = {
         step: function (dir) { self.step(dir); },
-        setMode: function (m) { self.setMode(m); },
-        openUpcoming: function () { self.openUpcoming(true); },
-        pinUpcoming: function () { self.pinUpcoming(); },
+        setMode: function (m, jumpToPast) { self.setMode(m, jumpToPast); },
+        openUpcoming: function () { self.openUpcoming(); },
         refreshLang: function () { self.renderCurrent(false); },
       };
 
@@ -196,25 +191,17 @@
         })
         .then(function (events) {
           self.allEvents = events;
+          self.carouselEvents = events.slice();
           self.upcomingEvent = null;
-          self.archiveEvents = [];
           for (var i = 0; i < events.length; i++) {
-            if (!self.upcomingEvent && (events[i].upcoming || events[i].ticketUrl)) {
+            if (events[i].upcoming || events[i].ticketUrl) {
               self.upcomingEvent = events[i];
-            } else {
-              self.archiveEvents.push(events[i]);
+              break;
             }
           }
-          if (!self.archiveEvents.length && self.upcomingEvent) {
-            self.archiveEvents = [self.upcomingEvent];
-          }
-          self.loaded = self.allEvents.length > 0;
-          self.currentIndex = 0;
+          self.loaded = self.carouselEvents.length > 0;
+          self.currentIndex = 0; // Start on #024 (latest concert) as the very first rotatable item
           if (!self.loaded) return;
-          if (self.upcomingEvent && self.upcomingEvent.cover) {
-            var pre = new Image();
-            pre.src = self.upcomingEvent.cover;
-          }
           self.preloadAround(0);
           if (self._pendingUpcoming && self.upcomingEvent) {
             self._pendingUpcoming = false;
@@ -229,12 +216,12 @@
     },
 
     preloadAround: function (center) {
-      var n = this.archiveEvents.length;
+      var n = this.carouselEvents.length;
       if (!n) return;
       var offsets = [-2, -1, 0, 1, 2, 3];
       for (var i = 0; i < offsets.length; i++) {
         var idx = ((center + offsets[i]) % n + n) % n;
-        var src = this.archiveEvents[idx] && this.archiveEvents[idx].cover;
+        var src = this.carouselEvents[idx] && this.carouselEvents[idx].cover;
         if (!src) continue;
         var img = new Image();
         img.decoding = 'async';
@@ -242,23 +229,7 @@
       }
     },
 
-    clearIntroTimer: function () {
-      if (this._introTimer) {
-        clearTimeout(this._introTimer);
-        this._introTimer = null;
-      }
-    },
-
-    pinUpcoming: function () {
-      this.pinnedUpcoming = true;
-      this.hasDoneIntro = true;
-      this.clearIntroTimer();
-    },
-
-    openUpcoming: function (fromUser) {
-      if (fromUser !== false) {
-        this.pinUpcoming();
-      }
+    openUpcoming: function () {
       if (!this.upcomingEvent) {
         if (!this.loaded) this._pendingUpcoming = true;
         return;
@@ -272,15 +243,17 @@
       this.renderCurrent(true);
     },
 
-    setMode: function (nextMode) {
+    setMode: function (nextMode, jumpToPast) {
       if (nextMode === 'upcoming' && this.upcomingEvent) {
-        this.openUpcoming(true);
+        this.openUpcoming();
         return;
       }
-      this.clearIntroTimer();
-      this.hasDoneIntro = true;
-      this.pinnedUpcoming = false;
+      var wasLocked = this.mode === 'upcoming';
       this.mode = 'archive';
+      // When leaving the locked upcoming view via "Browse past events", step to the first past event (#023)
+      if ((wasLocked || jumpToPast) && this.carouselEvents.length > 1 && this.currentIndex === 0) {
+        this.currentIndex = 1;
+      }
       this.resetSpinCalibration();
       if (this.targetVisible) {
         if (this.scanningEl) this.scanningEl.classList.add('hidden');
@@ -367,28 +340,6 @@
         self.tracking = true;
         self.resetSpinCalibration();
         if (self.scanningEl) self.scanningEl.classList.add('hidden');
-
-        // On the very first scan, spotlight the upcoming concert for a few seconds, then glide into rotatable archive
-        if (!self.hasDoneIntro && !self.pinnedUpcoming && self.upcomingEvent) {
-          self.hasDoneIntro = true;
-          self.mode = 'upcoming';
-          self.renderCurrent(false);
-          self.showPanel();
-          self.clearIntroTimer();
-          self._introTimer = setTimeout(function () {
-            self._introTimer = null;
-            if (self.pinnedUpcoming || self.mode !== 'upcoming') return;
-            self.mode = 'archive';
-            self.resetSpinCalibration();
-            if (self.targetVisible) {
-              self.renderCurrent(true);
-            } else {
-              self.pause();
-            }
-          }, INTRO_HOLD_MS);
-          return;
-        }
-
         self.renderCurrent(false);
         self.showPanel();
       }, START_DELAY_MS);
@@ -412,8 +363,8 @@
     },
 
     setIndex: function (idx, animate) {
-      if (!this.loaded || !this.archiveEvents.length) return;
-      var n = this.archiveEvents.length;
+      if (!this.loaded || !this.carouselEvents.length) return;
+      var n = this.carouselEvents.length;
       var next = ((idx % n) + n) % n;
       this.currentIndex = next;
       this.renderCurrent(animate !== false);
@@ -479,14 +430,16 @@
 
     renderCurrent: function (animate) {
       if (!this.loaded) return;
-      var isUpcoming = this.mode === 'upcoming' && Boolean(this.upcomingEvent);
-      var e = isUpcoming ? this.upcomingEvent : this.archiveEvents[this.currentIndex];
+      var isLocked = this.mode === 'upcoming' && Boolean(this.upcomingEvent);
+      var e = isLocked ? this.upcomingEvent : this.carouselEvents[this.currentIndex];
       if (!e) return;
+      var isUpcomingEvent = Boolean(e.upcoming || e.ticketUrl);
       var isZh = getLang() === 'zh';
 
       if (this.panelRoot) {
         this.panelRoot.classList.toggle('is-zh', isZh);
-        this.panelRoot.classList.toggle('is-upcoming', isUpcoming);
+        this.panelRoot.classList.toggle('is-upcoming', isUpcomingEvent);
+        this.panelRoot.classList.toggle('is-locked', isLocked);
         if (animate) {
           this.panelRoot.classList.remove('is-swap');
           void this.panelRoot.offsetWidth;
@@ -496,10 +449,10 @@
 
       if (this.tabUpcoming) {
         this.tabUpcoming.hidden = !this.upcomingEvent;
-        this.tabUpcoming.classList.toggle('is-active', isUpcoming);
+        this.tabUpcoming.classList.toggle('is-active', isLocked);
       }
       if (this.tabArchive) {
-        this.tabArchive.classList.toggle('is-active', !isUpcoming);
+        this.tabArchive.classList.toggle('is-active', !isLocked);
       }
       if (this.tabUpcomingLabel) {
         this.tabUpcomingLabel.textContent = isZh ? '最新演出 · 购票' : 'Upcoming · Tickets';
@@ -515,7 +468,7 @@
 
       if (this.numberEl) this.numberEl.textContent = 'PINEASE' + e.id;
       if (this.liveEl) {
-        if (isUpcoming) {
+        if (isUpcomingEvent) {
           this.liveEl.textContent = isZh ? '正在售票' : 'On Sale';
           this.liveEl.hidden = false;
         } else {
@@ -549,15 +502,15 @@
         this.venueEl.textContent = isZh ? e.venueZh : e.venue;
       }
 
-      if (this.pagerEl) this.pagerEl.hidden = isUpcoming;
+      if (this.pagerEl) this.pagerEl.hidden = isLocked;
       if (this.archiveJumpEl) {
-        this.archiveJumpEl.hidden = !isUpcoming;
+        this.archiveJumpEl.hidden = !isLocked;
         this.archiveJumpEl.textContent = isZh ? '看以往活动（可旋转） →' : 'Browse archive (rotate) →';
       }
 
-      if (this.progressEl && !isUpcoming) {
+      if (this.progressEl && !isLocked) {
         this.progressEl.textContent =
-          String(this.currentIndex + 1).padStart(2, '0') + ' / ' + String(this.archiveEvents.length).padStart(2, '0');
+          String(this.currentIndex + 1).padStart(2, '0') + ' / ' + String(this.carouselEvents.length).padStart(2, '0');
       }
 
       if (this.ticketEl) {
@@ -590,7 +543,7 @@
     tick: function () {
       // Strictly locked on the Upcoming ticketing screen: coaster rotation does nothing
       if (this.mode !== 'archive') return;
-      if (!this.tracking || !this.loaded || this.archiveEvents.length <= 1) return;
+      if (!this.tracking || !this.loaded || this.carouselEvents.length <= 1) return;
 
       var candidates = getSpinCandidates(this.el.object3D);
       if (this.calibTick < CALIBRATION_FRAMES) {
@@ -629,7 +582,6 @@
     },
 
     remove: function () {
-      this.clearIntroTimer();
       if (this._lostDefer) clearTimeout(this._lostDefer);
       if (this.startTimer) clearTimeout(this.startTimer);
       this.pause();
