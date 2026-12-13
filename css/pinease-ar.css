@@ -77,6 +77,7 @@ html, body {
 
 .is-zh .folio-rail-txt {
   font-family: var(--font-sans-cjk);
+  transform: none;
   letter-spacing: 0.22em;
   font-size: 10px;
 }

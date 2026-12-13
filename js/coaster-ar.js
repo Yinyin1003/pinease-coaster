@@ -9,7 +9,7 @@
     typeof window !== 'undefined' && window.PINEASE_EVENTS_URL
       ? window.PINEASE_EVENTS_URL
       : null;
-  var LOCAL_FEED = './data/events.json';
+  var LOCAL_FEED = './data/events.json?v=2';
 
   function shortestAngleDiff(from, to) {
     var d = to - from;

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Newsreader:ital,opsz,wght@1,6..72,400&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/pinease-ar.css?v=2" />
+  <link rel="stylesheet" href="./css/pinease-ar.css?v=3" />
   <style>
     body {
       min-height: 100vh;
@@ -369,21 +369,22 @@
           void panel.offsetWidth;
           panel.classList.add('is-swap');
         }
-        swapCover(e.cover, isZh ? e.titleZh : e.title);
+        var titleTxt = isZh ? (e.titleZh || e.title || '') : (e.title || e.titleZh || '');
+        swapCover(e.cover, titleTxt);
         document.getElementById('event-number').textContent = 'NO. ' + e.id;
         document.getElementById('event-date').textContent = formatDate(e.date);
-        document.getElementById('event-cat').textContent = isZh ? e.categoryZh : e.category;
+        document.getElementById('event-cat').textContent = isZh ? (e.categoryZh || e.category || '活动') : (e.category || 'EVENT');
         document.getElementById('event-progress').textContent =
           String(idx + 1).padStart(2, '0') + ' / ' + String(events.length).padStart(2, '0');
         document.getElementById('rail-top').textContent = isZh ? '青松 · 活动档案' : 'PINEASE / ARCHIVE';
         document.getElementById('rail-bot').textContent = isZh ? '旋转切换' : 'ROTATE';
-        document.getElementById('event-title').textContent = isZh ? e.titleZh : e.title;
-        var g = isZh ? e.guestsZh : e.guests;
+        document.getElementById('event-title').textContent = titleTxt;
+        var g = isZh ? (e.guestsZh || e.guests || '') : (e.guests || e.guestsZh || '');
         var gEl = document.getElementById('event-guests');
         gEl.textContent = g;
         gEl.hidden = !g;
-        document.getElementById('event-summary').textContent = isZh ? e.summaryZh : e.summary;
-        document.getElementById('event-venue').textContent = isZh ? e.venueZh : e.venue;
+        document.getElementById('event-summary').textContent = isZh ? (e.summaryZh || e.summary || '') : (e.summary || e.summaryZh || '');
+        document.getElementById('event-venue').textContent = isZh ? (e.venueZh || e.venue || '') : (e.venue || e.venueZh || '');
         var link = document.getElementById('event-link');
         link.href = e.url || '#';
         link.textContent = isZh ? '查看回顾 ↗' : 'ARCHIVE ↗';
@@ -480,7 +481,7 @@
         render(false);
       };
 
-      fetch('./data/events.json')
+      fetch('./data/events.json?v=2', { cache: 'no-cache' })
         .then(function (r) { return r.json(); })
         .then(function (data) {
           events = (data.events || []).slice().sort(function (a, b) { return b.number - a.number; });
