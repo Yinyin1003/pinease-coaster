@@ -59,11 +59,6 @@ html, body {
 
 .sheet > * { position: relative; z-index: 1; }
 
-.sheet.is-peek {
-  opacity: 0.1;
-  pointer-events: none;
-}
-
 /* Mode bar at top of print sheet — editorial two-tab underline, zero boxy pills */
 .sheet-modes {
   display: flex;
@@ -146,10 +141,12 @@ html, body {
   border-bottom: 1px solid rgba(31, 58, 46, 0.35);
   background: transparent;
   color: var(--pine);
-  padding: 2px 0;
+  padding: 0 0 1px;
   font-family: var(--font-serif-en);
   font-style: italic;
-  font-size: 12.5px;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -160,7 +157,7 @@ html, body {
   font-family: var(--font-sans-zh);
   font-style: normal;
   font-size: 12px;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .sheet-archive-btn:hover {
@@ -475,10 +472,12 @@ html, body {
   color: var(--pine);
   text-decoration: none;
   border-bottom: 1px solid rgba(31, 58, 46, 0.35);
-  padding-bottom: 1px;
+  padding: 0 0 1px;
   font-family: var(--font-serif-en);
   font-style: italic;
   font-size: 13px;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
   white-space: nowrap;
   transition: color 140ms var(--ease), border-color 140ms var(--ease);
 }

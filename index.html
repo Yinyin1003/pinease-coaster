@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/pinease-ar.css?v=14" />
+  <link rel="stylesheet" href="./css/pinease-ar.css?v=15" />
   <script src="./js/camera-rear.js"></script>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
@@ -181,6 +181,20 @@
 
     #ar-hud > * { pointer-events: auto; }
 
+    .hud-home-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 2px 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 150ms var(--ease);
+    }
+
+    .hud-home-btn:active { opacity: 0.65; }
+
     .hud-mark {
       height: 22px;
       width: auto;
@@ -201,7 +215,7 @@
       color: var(--paper);
       padding: 4px 2px;
       font-family: var(--font-sans-en);
-      font-size: 11px;
+      font-size: 11.5px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
@@ -213,11 +227,101 @@
       font-family: var(--font-sans-zh);
       text-transform: none;
       letter-spacing: 0.08em;
-      font-size: 12px;
+      font-size: 12.5px;
     }
 
-    #peek-btn { display: none; }
-    body.is-tracking #peek-btn { display: inline-block; }
+    .hud-info-btn {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid rgba(239, 236, 229, 0.68);
+      background: transparent;
+      color: var(--paper);
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif-en);
+      font-style: italic;
+      font-size: 12px;
+      line-height: 1;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .hud-info-btn:hover,
+    .hud-info-btn[aria-expanded="true"] {
+      background: rgba(239, 236, 229, 0.16);
+      border-color: var(--paper);
+    }
+
+    .hud-refresh-btn {
+      font-size: 19px;
+      line-height: 1;
+      letter-spacing: 0;
+      padding: 2px 4px;
+    }
+
+    /* Editorial copyright popover triggered by the ⓘ button */
+    #credit-popover {
+      position: fixed;
+      top: calc(46px + env(safe-area-inset-top));
+      right: 16px;
+      z-index: 40;
+      width: min(260px, calc(100vw - 32px));
+      background: var(--paper);
+      color: var(--ink);
+      padding: 13px 15px;
+      box-shadow: 0 16px 38px rgba(15, 22, 18, 0.34);
+      border: 1px solid var(--hair);
+      font-family: var(--font-sans-zh);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    #credit-popover.is-en {
+      font-family: var(--font-sans-en);
+      font-size: 11.5px;
+    }
+
+    .credit-title {
+      margin: 0 0 4px;
+      font-family: var(--font-serif-zh);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pine);
+      letter-spacing: 0.04em;
+    }
+
+    #credit-popover.is-en .credit-title {
+      font-family: var(--font-serif-en);
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    .credit-line {
+      margin: 0;
+      color: var(--ink-soft);
+    }
+
+    .credit-copy {
+      margin: 6px 0 0;
+      padding-top: 6px;
+      border-top: 1px solid var(--hair);
+      font-family: var(--font-serif-en);
+      font-style: italic;
+      font-size: 11.5px;
+      color: var(--ink-faint);
+    }
+
+    #credit-popover a {
+      color: var(--pine);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(31, 58, 46, 0.35);
+    }
 
     /* ---- Quiet Poetic Scanning Ring ---- */
     #scanning-overlay {
@@ -371,13 +475,21 @@
 
   <!-- Minimal AR Top Controls -->
   <header id="ar-hud" class="hidden">
-    <img class="hud-mark" src="./assets/brand/lockup-full-cream.svg" alt="青松 PINEASE" />
+    <button id="hud-home-btn" class="hud-home-btn" type="button" aria-label="返回主界面">
+      <img class="hud-mark" src="./assets/brand/lockup-full-cream.svg" alt="青松 PINEASE" />
+    </button>
     <div class="hud-right">
-      <button id="peek-btn" class="hud-text-btn" type="button">透视实物</button>
+      <button id="info-btn" class="hud-info-btn" type="button" aria-label="版权与项目信息" aria-expanded="false" aria-controls="credit-popover">i</button>
       <button id="lang-toggle" class="hud-text-btn" type="button">EN</button>
-      <button id="page-refresh-btn" class="hud-text-btn" type="button" aria-label="Refresh">↻</button>
+      <button id="page-refresh-btn" class="hud-text-btn hud-refresh-btn" type="button" aria-label="刷新页面">↻</button>
     </div>
   </header>
+
+  <aside id="credit-popover" class="hidden" role="dialog" aria-label="Credits">
+    <p id="credit-title" class="credit-title">青松 PINEASE · 纪念杯垫</p>
+    <p id="credit-author" class="credit-line">设计与交互：<a href="https://www.yinyinzhou.com" target="_blank" rel="noopener">Yinyin Zhou</a></p>
+    <p class="credit-copy">© 2026 <a href="https://www.yinyinzhou.com" target="_blank" rel="noopener">Yinyin Zhou</a>. All rights reserved.</p>
+  </aside>
 
   <!-- Quiet Scanning Circle -->
   <div id="scanning-overlay" class="hidden">
@@ -451,13 +563,22 @@
       var scanUpcomingBtn = document.getElementById('scan-upcoming-btn');
       var scanUpcomingText = document.getElementById('scan-upcoming-text');
       var langToggle = document.getElementById('lang-toggle');
-      var peekBtn = document.getElementById('peek-btn');
+      var infoBtn = document.getElementById('info-btn');
+      var creditPopover = document.getElementById('credit-popover');
+      var creditTitle = document.getElementById('credit-title');
+      var creditAuthor = document.getElementById('credit-author');
+      var hudHomeBtn = document.getElementById('hud-home-btn');
       var panel = document.getElementById('event-panel');
 
       try {
         window.__PINEASE_LANG = localStorage.getItem('pinease_lang') || 'zh';
       } catch (e) {
         window.__PINEASE_LANG = 'zh';
+      }
+
+      function setCreditOpen(open) {
+        creditPopover.classList.toggle('hidden', !open);
+        infoBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       }
 
       function applyLangChrome() {
@@ -469,8 +590,11 @@
         scanUpcomingBtn.classList.toggle('is-en', !isZh);
         langToggle.textContent = isZh ? 'EN' : '中文';
         langToggle.classList.toggle('is-zh', !isZh);
-        peekBtn.textContent = isZh ? '按住透视' : 'Peek';
-        peekBtn.classList.toggle('is-zh', isZh);
+        creditPopover.classList.toggle('is-en', !isZh);
+        creditTitle.textContent = isZh ? '青松 PINEASE · 纪念杯垫' : 'PINEASE · Commemorative Coaster';
+        creditAuthor.innerHTML = isZh
+          ? '设计与交互：<a href="https://www.yinyinzhou.com" target="_blank" rel="noopener">Yinyin Zhou</a>'
+          : 'Design &amp; AR by <a href="https://www.yinyinzhou.com" target="_blank" rel="noopener">Yinyin Zhou</a>';
         if (window.__PINEASE_AR_CTRL) {
           window.__PINEASE_AR_CTRL.refreshLang();
         }
@@ -480,14 +604,35 @@
         window.__PINEASE_LANG = lang;
         try { localStorage.setItem('pinease_lang', lang); } catch (e) {}
         window.__AR_USER_CLICKED_START = true;
+        setCreditOpen(false);
         applyLangChrome();
         startOverlay.classList.add('hidden');
         arHud.classList.remove('hidden');
         scanningOverlay.classList.remove('hidden');
       }
 
+      function returnHome() {
+        setCreditOpen(false);
+        arHud.classList.add('hidden');
+        scanningOverlay.classList.add('hidden');
+        if (panel) panel.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+      }
+
       document.getElementById('start-zh').addEventListener('click', function () { enterAR('zh'); });
       document.getElementById('start-en').addEventListener('click', function () { enterAR('en'); });
+      hudHomeBtn.addEventListener('click', returnHome);
+
+      infoBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        setCreditOpen(creditPopover.classList.contains('hidden'));
+      });
+      creditPopover.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+      });
+      document.addEventListener('click', function () {
+        if (!creditPopover.classList.contains('hidden')) setCreditOpen(false);
+      });
 
       langToggle.addEventListener('click', function () {
         window.__PINEASE_LANG = window.__PINEASE_LANG === 'en' ? 'zh' : 'en';
@@ -525,14 +670,6 @@
         if (ev.key === 'ArrowLeft') window.__PINEASE_AR_CTRL.step(-1);
         if (ev.key === 'ArrowRight') window.__PINEASE_AR_CTRL.step(1);
       });
-
-      function setPeek(on) {
-        if (panel) panel.classList.toggle('is-peek', on);
-      }
-      peekBtn.addEventListener('pointerdown', function () { setPeek(true); });
-      peekBtn.addEventListener('pointerup', function () { setPeek(false); });
-      peekBtn.addEventListener('pointercancel', function () { setPeek(false); });
-      peekBtn.addEventListener('pointerleave', function () { setPeek(false); });
 
       applyLangChrome();
     })();
