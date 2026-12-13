@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>青松杯垫 · 电脑预览</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pine: #2e5a44;
+      --cream: #f5f0e6;
+      --ink: #1a2420;
+      --gold: #c4a86e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans SC", system-ui, sans-serif;
+      color: var(--cream);
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(46, 90, 68, 0.4), transparent 65%),
+        linear-gradient(165deg, #13241c, #0b1210 60%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 48px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      margin: 0 0 8px;
+    }
+    .sub { opacity: 0.7; margin: 0 0 28px; font-size: 0.9rem; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(200px, 280px) minmax(260px, 380px);
+      gap: 28px;
+      align-items: center;
+      width: min(720px, 100%);
+    }
+    @media (max-width: 700px) {
+      .stage { grid-template-columns: 1fr; justify-items: center; }
+    }
+    .marker-wrap {
+      width: min(280px, 70vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      animation: spin 24s linear infinite;
+      animation-play-state: running;
+    }
+    .marker-wrap.is-paused { animation-play-state: paused; }
+    .marker-wrap img { width: 100%; height: 100%; display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #event-panel {
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(245, 240, 230, 0.95);
+      color: var(--ink);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+    }
+    #event-panel.is-swap { animation: swap 0.3s ease; }
+    @keyframes swap {
+      from { opacity: 0.4; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    .event-cover-wrap { aspect-ratio: 16/10; background: #dfe8e2; }
+    #event-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .event-body { padding: 14px 16px 16px; }
+    #event-number { color: var(--pine); font-family: "Cormorant Garamond", serif; letter-spacing: 0.08em; }
+    #event-title { margin: 4px 0 6px; font-size: 1.05rem; line-height: 1.35; }
+    #event-meta { margin: 0 0 10px; font-size: 0.82rem; opacity: 0.7; }
+    .event-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    #event-counter { font-size: 0.75rem; opacity: 0.65; }
+    #event-link { color: var(--pine); font-size: 0.78rem; text-decoration: none; border-bottom: 1px solid rgba(46,90,68,0.35); }
+
+    .controls {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    button {
+      border: 1px solid rgba(245,240,230,0.25);
+      background: rgba(245,240,230,0.08);
+      color: var(--cream);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover { background: rgba(245,240,230,0.16); }
+    a.home { margin-top: 20px; color: var(--gold); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>青松 · 活动杯垫</h1>
+  <p class="sub">电脑预览 · 自动旋转模拟切卡（真机请打开 index）</p>
+
+  <div class="stage">
+    <div class="marker-wrap" id="marker-wrap">
+      <img src="./assets/coaster-marker.png" alt="杯垫图案" />
+    </div>
+    <div id="event-panel" aria-live="polite">
+      <div class="event-cover-wrap">
+        <img id="event-cover" alt="" crossorigin="anonymous" decoding="async" />
+      </div>
+      <div class="event-body">
+        <div id="event-number"></div>
+        <h2 id="event-title"></h2>
+        <p id="event-meta"></p>
+        <div class="event-foot">
+          <span id="event-counter"></span>
+          <a id="event-link" href="#" target="_blank" rel="noopener">详情</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button type="button" id="prev">← 上一场</button>
+    <button type="button" id="pause">暂停旋转</button>
+    <button type="button" id="next">下一场 →</button>
+  </div>
+  <a class="home" href="./">打开真机 AR 页</a>
+
+  <script>
+    (function () {
+      var events = [];
+      var idx = 0;
+      var panel = document.getElementById('event-panel');
+      var wrap = document.getElementById('marker-wrap');
+      var paused = false;
+      var autoTimer = null;
+
+      function formatDate(iso) {
+        var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+        return m ? m[2] + '/' + m[3] + '/' + m[1] : iso || '';
+      }
+
+      function render(animate) {
+        var e = events[idx];
+        if (!e) return;
+        if (animate) {
+          panel.classList.remove('is-swap');
+          void panel.offsetWidth;
+          panel.classList.add('is-swap');
+        }
+        document.getElementById('event-cover').src = e.cover || '';
+        document.getElementById('event-number').textContent = '#' + e.id;
+        document.getElementById('event-title').textContent = e.title;
+        document.getElementById('event-meta').textContent = [formatDate(e.date), e.venue].filter(Boolean).join(' · ');
+        document.getElementById('event-counter').textContent = (idx + 1) + ' / ' + events.length + ' · 旋转杯垫切换';
+        var link = document.getElementById('event-link');
+        if (e.url) { link.href = e.url; link.hidden = false; }
+        else { link.hidden = true; }
+      }
+
+      function step(dir) {
+        if (!events.length) return;
+        idx = (idx + dir + events.length) % events.length;
+        render(true);
+      }
+
+      function scheduleAuto() {
+        clearInterval(autoTimer);
+        if (paused) return;
+        autoTimer = setInterval(function () { step(1); }, 2200);
+      }
+
+      document.getElementById('prev').onclick = function () { step(-1); };
+      document.getElementById('next').onclick = function () { step(1); };
+      document.getElementById('pause').onclick = function () {
+        paused = !paused;
+        wrap.classList.toggle('is-paused', paused);
+        this.textContent = paused ? '继续旋转' : '暂停旋转';
+        scheduleAuto();
+      };
+
+      fetch('./data/events.json')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          events = (data.events || []).slice().sort(function (a, b) { return b.number - a.number; });
+          idx = 0;
+          render(false);
+          scheduleAuto();
+        });
+    })();
+  </script>
+</body>
+</html>

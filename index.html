@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>青松 · 活动纪念杯垫</title>
+  <meta name="description" content="扫描青松纪念杯垫，旋转查看往期活动。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="./js/camera-rear.js"></script>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script src="./js/coaster-ar.js?v=1"></script>
+  <style>
+    :root {
+      --pine: #2e5a44;
+      --pine-deep: #1c3a2c;
+      --cream: #f5f0e6;
+      --ink: #1a2420;
+      --gold: #c4a86e;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Noto Sans SC", system-ui, sans-serif;
+      background: #0b1210;
+      color: var(--cream);
+    }
+    .hidden { display: none !important; }
+
+    #start-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 32px 24px;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 20%, rgba(46, 90, 68, 0.45), transparent 70%),
+        linear-gradient(165deg, #13241c 0%, #0b1210 55%, #1a2e24 100%);
+      text-align: center;
+    }
+    .brand {
+      font-family: "Cormorant Garamond", "Songti SC", serif;
+      font-size: clamp(2rem, 8vw, 2.8rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      margin: 0;
+      color: var(--cream);
+    }
+    .brand span {
+      display: block;
+      font-size: 0.42em;
+      letter-spacing: 0.28em;
+      opacity: 0.75;
+      margin-top: 6px;
+      font-family: "Noto Sans SC", sans-serif;
+      font-weight: 400;
+    }
+    .lede {
+      margin: 0;
+      max-width: 18rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      opacity: 0.82;
+    }
+    .guides {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .guide {
+      width: 140px;
+      padding: 14px 12px;
+      border: 1px solid rgba(245, 240, 230, 0.18);
+      border-radius: 16px;
+      background: rgba(245, 240, 230, 0.06);
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+    .guide strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--gold);
+      font-weight: 500;
+    }
+    #start-btn {
+      border: none;
+      border-radius: 999px;
+      min-width: 168px;
+      padding: 14px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--cream);
+      background: var(--pine);
+      box-shadow: 0 10px 28px rgba(46, 90, 68, 0.35);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #start-btn:active { transform: scale(0.97); }
+
+    #scanning-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .scanner {
+      width: min(62vw, 250px);
+      height: min(62vw, 250px);
+      border-radius: 50%;
+      border: 1.5px solid rgba(245, 240, 230, 0.35);
+      box-shadow: 0 0 0 1px rgba(196, 168, 110, 0.25);
+      position: relative;
+    }
+    .scanner::after {
+      content: "对准杯垫正面";
+      position: absolute;
+      left: 50%;
+      bottom: -36px;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: rgba(245, 240, 230, 0.85);
+      text-shadow: 0 1px 8px rgba(0,0,0,0.6);
+    }
+
+    #event-panel {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 20;
+      width: min(92vw, 380px);
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(245, 240, 230, 0.94);
+      color: var(--ink);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    #event-panel.is-swap {
+      animation: cardSwap 0.32s ease;
+    }
+    @keyframes cardSwap {
+      from { opacity: 0.35; transform: translateX(-50%) translateY(10px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+    .event-cover-wrap {
+      aspect-ratio: 16 / 10;
+      background: #dfe8e2;
+      overflow: hidden;
+    }
+    #event-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .event-body {
+      padding: 14px 16px 16px;
+    }
+    #event-number {
+      display: inline-block;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      color: var(--pine);
+      margin-bottom: 4px;
+    }
+    #event-title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+    #event-meta {
+      margin: 0 0 10px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      opacity: 0.72;
+    }
+    .event-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #event-counter {
+      font-size: 0.75rem;
+      letter-spacing: 0.02em;
+      opacity: 0.65;
+    }
+    #event-link {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--pine);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(46, 90, 68, 0.35);
+      padding-bottom: 1px;
+    }
+
+    #page-refresh-btn {
+      position: fixed;
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 30;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 50%;
+      background: var(--cream);
+      color: var(--pine-deep);
+      font-size: 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <a-scene
+    id="ar-scene"
+    mindar-image="imageTargetSrc: ./assets/targets.mind; uiScanning: no; uiLoading: yes; missTolerance: 30; filterMinCF: 0.0006; filterBeta: 0.001; warmupTolerance: 4;"
+    color-space="sRGB"
+    renderer="colorManagement: true; physicallyCorrectLights: true"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+  >
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+    <a-entity
+      id="target-coaster"
+      mindar-image-target="targetIndex: 0"
+      pinease-coaster="dataUrl: ./data/events.json; panelId: event-panel"
+    ></a-entity>
+  </a-scene>
+
+  <div id="start-overlay">
+    <h1 class="brand">青松<span>PINEASE</span></h1>
+    <p class="lede">对准纪念杯垫正面，旋转查看往期活动。</p>
+    <div class="guides">
+      <div class="guide"><strong>1</strong>对准杯垫图案</div>
+      <div class="guide"><strong>2</strong>旋转切换期号</div>
+    </div>
+    <button id="start-btn" type="button">开始</button>
+  </div>
+
+  <div id="scanning-overlay" class="hidden">
+    <div class="scanner"></div>
+  </div>
+
+  <div id="event-panel" class="hidden" aria-live="polite">
+    <div class="event-cover-wrap">
+      <img id="event-cover" alt="" crossorigin="anonymous" decoding="async" />
+    </div>
+    <div class="event-body">
+      <div id="event-number"></div>
+      <h2 id="event-title"></h2>
+      <p id="event-meta"></p>
+      <div class="event-foot">
+        <span id="event-counter"></span>
+        <a id="event-link" href="#" target="_blank" rel="noopener">详情</a>
+      </div>
+    </div>
+  </div>
+
+  <button id="page-refresh-btn" type="button" title="刷新" aria-label="刷新">↻</button>
+
+  <script>
+    (function () {
+      var startBtn = document.getElementById('start-btn');
+      var startOverlay = document.getElementById('start-overlay');
+      var scanningOverlay = document.getElementById('scanning-overlay');
+      var target = document.getElementById('target-coaster');
+
+      startBtn.addEventListener('click', function () {
+        window.__AR_USER_CLICKED_START = true;
+        startOverlay.style.display = 'none';
+        scanningOverlay.classList.remove('hidden');
+      });
+
+      document.getElementById('page-refresh-btn').addEventListener('click', function () {
+        location.reload();
+      });
+
+      if (target) {
+        target.addEventListener('targetFound', function () {
+          scanningOverlay.classList.add('hidden');
+        });
+        target.addEventListener('targetLost', function () {
+          scanningOverlay.classList.remove('hidden');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

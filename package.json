@@ -1,0 +1,19 @@
+{
+  "name": "pinease-coaster",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pinease commemorative coaster WebAR — MindAR + rotate through events",
+  "scripts": {
+    "compile-mind": "node scripts/compile-mind.mjs",
+    "start": "npx --yes serve -l 4173 ."
+  },
+  "devDependencies": {
+    "@msgpack/msgpack": "^2.8.0",
+    "@tensorflow/tfjs": "^4.22.0",
+    "canvas": "^2.11.2",
+    "mind-ar": "1.2.5"
+  },
+  "allowScripts": {
+    "canvas@2.11.2": true
+  }
+}
