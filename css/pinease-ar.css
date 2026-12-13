@@ -62,6 +62,95 @@ html, body {
   pointer-events: none;
 }
 
+/* Mode bar at top of print sheet — editorial two-tab underline, zero boxy pills */
+.sheet-modes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--hair);
+  padding-bottom: 9px;
+  margin-bottom: 10px;
+}
+
+.mode-tab {
+  appearance: none;
+  border: 0;
+  border-bottom: 1.5px solid transparent;
+  background: transparent;
+  padding: 2px 0 5px;
+  margin-bottom: -10px;
+  font-family: var(--font-sans-en);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.is-zh .mode-tab {
+  font-family: var(--font-sans-zh);
+  letter-spacing: 0.06em;
+  font-size: 12px;
+}
+
+.mode-tab:hover { color: var(--ink); }
+
+.mode-tab.is-active {
+  color: var(--pine);
+  border-bottom-color: var(--pine);
+}
+
+.mode-tab-upcoming .mode-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vermilion);
+  flex: 0 0 auto;
+}
+
+.mode-tab-upcoming.is-active {
+  color: var(--vermilion);
+  border-bottom-color: var(--vermilion);
+}
+
+.sheet.is-upcoming .sheet-stylus,
+.sheet.is-upcoming .sheet-track-fill {
+  opacity: 0 !important;
+}
+
+.sheet-archive-btn {
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid rgba(31, 58, 46, 0.35);
+  background: transparent;
+  color: var(--pine);
+  padding: 2px 0;
+  font-family: var(--font-serif-en);
+  font-style: italic;
+  font-size: 13px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 140ms var(--ease), border-color 140ms var(--ease);
+}
+
+.is-zh .sheet-archive-btn {
+  font-family: var(--font-sans-zh);
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+
+.sheet-archive-btn:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
 /* Top catalogue header — quiet book-page folio numbers, no boxes */
 .sheet-top {
   display: flex;

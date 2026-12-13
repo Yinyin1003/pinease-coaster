@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/pinease-ar.css?v=5" />
+  <link rel="stylesheet" href="./css/pinease-ar.css?v=7" />
   <script src="./js/camera-rear.js"></script>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  <script src="./js/coaster-ar.js?v=4"></script>
+  <script src="./js/coaster-ar.js?v=7"></script>
   <style>
     body {
       overflow: hidden;
@@ -69,7 +69,7 @@
 
     /* Tree-free lockup because the pine silhouette owns the invitation canvas */
     .invite-wordmark {
-      width: 108px;
+      width: 96px;
       height: auto;
       display: block;
       margin-bottom: 24px;
@@ -182,10 +182,10 @@
     #ar-hud > * { pointer-events: auto; }
 
     .hud-mark {
-      height: 19px;
+      height: 22px;
       width: auto;
       display: block;
-      opacity: 0.92;
+      opacity: 0.94;
     }
 
     .hud-right {
@@ -269,6 +269,46 @@
       letter-spacing: 0.02em;
     }
 
+    .scan-upcoming-btn {
+      position: fixed;
+      left: 50%;
+      bottom: max(28px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      pointer-events: auto;
+      appearance: none;
+      border: 1px solid rgba(239, 236, 229, 0.38);
+      background: rgba(21, 40, 31, 0.72);
+      color: var(--paper);
+      padding: 10px 18px;
+      font-family: var(--font-sans-zh);
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 150ms var(--ease);
+    }
+
+    .scan-upcoming-btn.is-en {
+      font-family: var(--font-sans-en);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .scan-upcoming-btn:active { background: var(--pine); }
+
+    .scan-upcoming-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--vermilion);
+      flex: 0 0 auto;
+    }
+
     /* ---- AR Print Sheet Stage: centered hero, coaster subtly visible around the edges ---- */
     #event-panel {
       position: fixed;
@@ -305,7 +345,7 @@
     <img class="poster-tree" src="./assets/brand/mark-tree-cream-sm.png" alt="" aria-hidden="true" />
 
     <div class="invite-top">
-      <img class="invite-wordmark" src="./assets/brand/lockup-cjk-latin-cream-sm.png" alt="青松 PINEASE" />
+      <img class="invite-wordmark" src="./assets/brand/lockup-cjk-latin-cream.svg" alt="青松 PINEASE" />
       <p class="invite-poem-zh">连接文化 · 滋养社区</p>
       <p class="invite-poem-en">Community · Culture · Connection</p>
       <p class="invite-whisper">对准纪念杯垫，缓缓转动，翻阅纽约二十四场音乐与文化相聚。</p>
@@ -328,7 +368,7 @@
 
   <!-- Minimal AR Top Controls -->
   <header id="ar-hud" class="hidden">
-    <img class="hud-mark" src="./assets/brand/lockup-full-cream-sm.png" alt="青松 PINEASE" />
+    <img class="hud-mark" src="./assets/brand/lockup-full-cream.svg" alt="青松 PINEASE" />
     <div class="hud-right">
       <button id="peek-btn" class="hud-text-btn" type="button">透视实物</button>
       <button id="lang-toggle" class="hud-text-btn" type="button">EN</button>
@@ -340,10 +380,24 @@
   <div id="scanning-overlay" class="hidden">
     <div class="scan-circle"></div>
     <div id="scan-caption" class="scan-caption">轻置杯垫于框内，缓缓旋转</div>
+    <button id="scan-upcoming-btn" class="scan-upcoming-btn" type="button">
+      <span class="scan-upcoming-dot" aria-hidden="true"></span>
+      <span id="scan-upcoming-text">最新演出：《冬日颂歌》购票 →</span>
+    </button>
   </div>
 
   <!-- Gallery Print Sheet -->
   <article id="event-panel" class="sheet hidden" aria-live="polite">
+    <nav class="sheet-modes" aria-label="View mode">
+      <button id="tab-upcoming" class="mode-tab mode-tab-upcoming" type="button">
+        <span class="mode-dot" aria-hidden="true"></span>
+        <span id="tab-upcoming-label">最新演出 · 购票</span>
+      </button>
+      <button id="tab-archive" class="mode-tab is-active" type="button">
+        <span id="tab-archive-label">以往活动 · 旋转翻阅</span>
+      </button>
+    </nav>
+
     <header class="sheet-top">
       <span class="sheet-issue">
         <span id="event-number">PINEASE024</span>
@@ -372,11 +426,12 @@
     </div>
 
     <footer class="sheet-foot">
-      <div class="sheet-pager">
+      <div id="sheet-pager" class="sheet-pager">
         <button id="nav-prev" class="sheet-nav-btn" type="button" aria-label="Previous">←</button>
-        <span id="event-progress">01 / 24</span>
+        <span id="event-progress">01 / 23</span>
         <button id="nav-next" class="sheet-nav-btn" type="button" aria-label="Next">→</button>
       </div>
+      <button id="btn-to-archive" class="sheet-archive-btn" type="button" hidden>看以往活动（可旋转） →</button>
       <div class="sheet-actions">
         <a id="event-link" class="sheet-link" href="#" target="_blank" rel="noopener">阅读回顾 →</a>
         <a id="event-ticket" class="sheet-ticket" href="#" target="_blank" rel="noopener" hidden>购票 →</a>
@@ -390,10 +445,11 @@
       var arHud = document.getElementById('ar-hud');
       var scanningOverlay = document.getElementById('scanning-overlay');
       var scanCaption = document.getElementById('scan-caption');
+      var scanUpcomingBtn = document.getElementById('scan-upcoming-btn');
+      var scanUpcomingText = document.getElementById('scan-upcoming-text');
       var langToggle = document.getElementById('lang-toggle');
       var peekBtn = document.getElementById('peek-btn');
       var panel = document.getElementById('event-panel');
-      var target = document.getElementById('target-coaster');
 
       try {
         window.__PINEASE_LANG = localStorage.getItem('pinease_lang') || 'zh';
@@ -406,6 +462,8 @@
         document.documentElement.lang = isZh ? 'zh-Hans' : 'en';
         scanCaption.textContent = isZh ? '轻置杯垫于框内，缓缓旋转' : 'Place the coaster in view and turn gently';
         scanCaption.classList.toggle('is-en', !isZh);
+        scanUpcomingText.textContent = isZh ? '最新演出：《冬日颂歌》购票 →' : 'Upcoming: Songs of Winter Tickets →';
+        scanUpcomingBtn.classList.toggle('is-en', !isZh);
         langToggle.textContent = isZh ? 'EN' : '中文';
         langToggle.classList.toggle('is-zh', !isZh);
         peekBtn.textContent = isZh ? '按住透视' : 'Peek';
@@ -438,6 +496,19 @@
         location.reload();
       });
 
+      scanUpcomingBtn.addEventListener('click', function () {
+        if (window.__PINEASE_AR_CTRL) window.__PINEASE_AR_CTRL.openUpcoming();
+      });
+      document.getElementById('tab-upcoming').addEventListener('click', function () {
+        if (window.__PINEASE_AR_CTRL) window.__PINEASE_AR_CTRL.setMode('upcoming');
+      });
+      document.getElementById('tab-archive').addEventListener('click', function () {
+        if (window.__PINEASE_AR_CTRL) window.__PINEASE_AR_CTRL.setMode('archive');
+      });
+      document.getElementById('btn-to-archive').addEventListener('click', function () {
+        if (window.__PINEASE_AR_CTRL) window.__PINEASE_AR_CTRL.setMode('archive');
+      });
+
       document.getElementById('nav-prev').addEventListener('click', function () {
         if (window.__PINEASE_AR_CTRL) window.__PINEASE_AR_CTRL.step(-1);
       });
@@ -452,15 +523,6 @@
       peekBtn.addEventListener('pointerup', function () { setPeek(false); });
       peekBtn.addEventListener('pointercancel', function () { setPeek(false); });
       peekBtn.addEventListener('pointerleave', function () { setPeek(false); });
-
-      if (target) {
-        target.addEventListener('targetFound', function () {
-          scanningOverlay.classList.add('hidden');
-        });
-        target.addEventListener('targetLost', function () {
-          scanningOverlay.classList.remove('hidden');
-        });
-      }
 
       applyLangChrome();
     })();

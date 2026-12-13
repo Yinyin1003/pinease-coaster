@@ -114,7 +114,12 @@
     },
 
     init: function () {
-      this.events = [];
+      this.allEvents = [];
+      this.upcomingEvent = null;
+      this.archiveEvents = [];
+      // 'upcoming' (pinned, never rotates or hides) | 'archive' (rotates with coaster)
+      this.mode = 'archive';
+      this._pendingUpcoming = false;
       this.loaded = false;
       this.tracking = false;
       this.targetVisible = false;
@@ -132,7 +137,12 @@
       this._activeImgSlot = 0;
 
       this.panelRoot = document.getElementById(this.data.panelId);
+      this.scanningEl = document.getElementById('scanning-overlay');
       if (this.panelRoot) {
+        this.tabUpcoming = document.getElementById('tab-upcoming');
+        this.tabArchive = document.getElementById('tab-archive');
+        this.tabUpcomingLabel = document.getElementById('tab-upcoming-label');
+        this.tabArchiveLabel = document.getElementById('tab-archive-label');
         this.plateEl = document.getElementById('event-plate');
         this.imgA = document.getElementById('event-cover-a');
         this.imgB = document.getElementById('event-cover-b');
@@ -143,6 +153,8 @@
         this.bylineEl = document.getElementById('event-byline');
         this.noteEl = document.getElementById('event-note');
         this.venueEl = document.getElementById('event-venue');
+        this.pagerEl = document.getElementById('sheet-pager');
+        this.archiveJumpEl = document.getElementById('btn-to-archive');
         this.progressEl = document.getElementById('event-progress');
         this.ticketEl = document.getElementById('event-ticket');
         this.linkEl = document.getElementById('event-link');
@@ -154,6 +166,8 @@
       var self = this;
       window.__PINEASE_AR_CTRL = {
         step: function (dir) { self.step(dir); },
+        setMode: function (m) { self.setMode(m); },
+        openUpcoming: function () { self.openUpcoming(); },
         refreshLang: function () { self.renderCurrent(false); },
       };
 
@@ -175,12 +189,33 @@
           return loadEvents(LOCAL_FEED);
         })
         .then(function (events) {
-          self.events = events;
-          self.loaded = events.length > 0;
+          self.allEvents = events;
+          self.upcomingEvent = null;
+          self.archiveEvents = [];
+          for (var i = 0; i < events.length; i++) {
+            if (!self.upcomingEvent && (events[i].upcoming || events[i].ticketUrl)) {
+              self.upcomingEvent = events[i];
+            } else {
+              self.archiveEvents.push(events[i]);
+            }
+          }
+          if (!self.archiveEvents.length && self.upcomingEvent) {
+            self.archiveEvents = [self.upcomingEvent];
+          }
+          self.loaded = self.allEvents.length > 0;
           self.currentIndex = 0;
           if (!self.loaded) return;
+          if (self.upcomingEvent && self.upcomingEvent.cover) {
+            var pre = new Image();
+            pre.src = self.upcomingEvent.cover;
+          }
           self.preloadAround(0);
-          self.renderCurrent(false);
+          if (self._pendingUpcoming && self.upcomingEvent) {
+            self._pendingUpcoming = false;
+            self.openUpcoming();
+          } else {
+            self.renderCurrent(false);
+          }
         })
         .catch(function (err) {
           console.warn('[Pinease Coaster] failed to load events', err);
@@ -188,16 +223,48 @@
     },
 
     preloadAround: function (center) {
-      var n = this.events.length;
+      var n = this.archiveEvents.length;
       if (!n) return;
       var offsets = [-2, -1, 0, 1, 2, 3];
       for (var i = 0; i < offsets.length; i++) {
         var idx = ((center + offsets[i]) % n + n) % n;
-        var src = this.events[idx] && this.events[idx].cover;
+        var src = this.archiveEvents[idx] && this.archiveEvents[idx].cover;
         if (!src) continue;
         var img = new Image();
         img.decoding = 'async';
         img.src = src;
+      }
+    },
+
+    openUpcoming: function () {
+      if (!this.upcomingEvent) {
+        if (!this.loaded) this._pendingUpcoming = true;
+        return;
+      }
+      this._pendingUpcoming = false;
+      this.mode = 'upcoming';
+      this.accumRad = 0;
+      this.updateStylus();
+      if (this.scanningEl) this.scanningEl.classList.add('hidden');
+      this.showPanel();
+      this.renderCurrent(true);
+    },
+
+    setMode: function (nextMode) {
+      if (nextMode === 'upcoming' && this.upcomingEvent) {
+        this.openUpcoming();
+        return;
+      }
+      this.mode = 'archive';
+      this.resetSpinCalibration();
+      if (this.targetVisible) {
+        if (this.scanningEl) this.scanningEl.classList.add('hidden');
+        this.showPanel();
+        this.renderCurrent(true);
+      } else {
+        // User clicked "browse archive" while not pointing at coaster → show scanning ring ready to rotate
+        this.hidePanel();
+        if (this.scanningEl) this.scanningEl.classList.remove('hidden');
       }
     },
 
@@ -253,7 +320,12 @@
 
     pause: function () {
       this.tracking = false;
+      // Stay pinned when viewer is on the Upcoming ticketing screen
+      if (this.mode === 'upcoming') return;
       this.hidePanel();
+      if (this.scanningEl && window.__AR_USER_CLICKED_START) {
+        this.scanningEl.classList.remove('hidden');
+      }
     },
 
     onFound: function () {
@@ -269,6 +341,7 @@
         if (!self.targetVisible) return;
         self.tracking = true;
         self.resetSpinCalibration();
+        if (self.scanningEl) self.scanningEl.classList.add('hidden');
         self.renderCurrent(false);
         self.showPanel();
       }, START_DELAY_MS);
@@ -280,18 +353,20 @@
         clearTimeout(this.startTimer);
         this.startTimer = null;
       }
+      // Never hide while viewer is reading/buying tickets on the Upcoming screen
+      if (this.mode === 'upcoming') return;
       var self = this;
       if (this._lostDefer) clearTimeout(this._lostDefer);
       this._lostDefer = setTimeout(function () {
         self._lostDefer = null;
-        if (self.targetVisible) return;
+        if (self.targetVisible || self.mode === 'upcoming') return;
         self.pause();
       }, LOST_HIDE_MS);
     },
 
     setIndex: function (idx, animate) {
-      if (!this.loaded || !this.events.length) return;
-      var n = this.events.length;
+      if (!this.loaded || !this.archiveEvents.length) return;
+      var n = this.archiveEvents.length;
       var next = ((idx % n) + n) % n;
       this.currentIndex = next;
       this.renderCurrent(animate !== false);
@@ -299,6 +374,7 @@
     },
 
     step: function (dir) {
+      if (this.mode !== 'archive') return;
       this.accumRad = 0;
       this.updateStylus();
       this.pulseStylus();
@@ -353,18 +429,33 @@
 
     renderCurrent: function (animate) {
       if (!this.loaded) return;
-      var e = this.events[this.currentIndex];
+      var isUpcoming = this.mode === 'upcoming' && Boolean(this.upcomingEvent);
+      var e = isUpcoming ? this.upcomingEvent : this.archiveEvents[this.currentIndex];
       if (!e) return;
       var isZh = getLang() === 'zh';
 
       if (this.panelRoot) {
         this.panelRoot.classList.toggle('is-zh', isZh);
-        this.panelRoot.classList.toggle('is-upcoming', Boolean(e.upcoming || e.ticketUrl));
+        this.panelRoot.classList.toggle('is-upcoming', isUpcoming);
         if (animate) {
           this.panelRoot.classList.remove('is-swap');
           void this.panelRoot.offsetWidth;
           this.panelRoot.classList.add('is-swap');
         }
+      }
+
+      if (this.tabUpcoming) {
+        this.tabUpcoming.hidden = !this.upcomingEvent;
+        this.tabUpcoming.classList.toggle('is-active', isUpcoming);
+      }
+      if (this.tabArchive) {
+        this.tabArchive.classList.toggle('is-active', !isUpcoming);
+      }
+      if (this.tabUpcomingLabel) {
+        this.tabUpcomingLabel.textContent = isZh ? '最新演出 · 购票' : 'Upcoming · Tickets';
+      }
+      if (this.tabArchiveLabel) {
+        this.tabArchiveLabel.textContent = isZh ? '以往活动 · 旋转翻阅' : 'Archive · Rotate';
       }
 
       var titleTxt = isZh ? (e.titleZh || e.title) : (e.title || e.titleZh);
@@ -374,7 +465,7 @@
 
       if (this.numberEl) this.numberEl.textContent = 'PINEASE' + e.id;
       if (this.liveEl) {
-        if (e.upcoming || e.ticketUrl) {
+        if (isUpcoming) {
           this.liveEl.textContent = isZh ? '正在售票' : 'On Sale';
           this.liveEl.hidden = false;
         } else {
@@ -398,9 +489,16 @@
       if (this.venueEl) {
         this.venueEl.textContent = isZh ? e.venueZh : e.venue;
       }
-      if (this.progressEl) {
+
+      if (this.pagerEl) this.pagerEl.hidden = isUpcoming;
+      if (this.archiveJumpEl) {
+        this.archiveJumpEl.hidden = !isUpcoming;
+        this.archiveJumpEl.textContent = isZh ? '看以往活动（可旋转） →' : 'Browse archive (rotate) →';
+      }
+
+      if (this.progressEl && !isUpcoming) {
         this.progressEl.textContent =
-          String(this.currentIndex + 1).padStart(2, '0') + ' / ' + String(this.events.length).padStart(2, '0');
+          String(this.currentIndex + 1).padStart(2, '0') + ' / ' + String(this.archiveEvents.length).padStart(2, '0');
       }
 
       if (this.ticketEl) {
@@ -431,7 +529,9 @@
     },
 
     tick: function () {
-      if (!this.tracking || !this.loaded || this.events.length <= 1) return;
+      // Strictly locked on the Upcoming ticketing screen: coaster rotation does nothing
+      if (this.mode !== 'archive') return;
+      if (!this.tracking || !this.loaded || this.archiveEvents.length <= 1) return;
 
       var candidates = getSpinCandidates(this.el.object3D);
       if (this.calibTick < CALIBRATION_FRAMES) {
