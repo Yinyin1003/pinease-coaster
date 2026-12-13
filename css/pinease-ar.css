@@ -243,22 +243,18 @@ html, body {
   letter-spacing: 0.03em;
 }
 
-/* Photograph — completely clean, zero text overlays, mounted on paper */
+/* Photograph — native 1.28:1 gallery plate so archive photos never crop people */
 .sheet-plate {
   position: relative;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
+  width: 100%;
   aspect-ratio: 1.28 / 1;
-  max-height: 56%;
-  min-height: 195px;
   background: var(--paper-warm);
   overflow: hidden;
 }
 
 .sheet-plate.is-poster {
-  aspect-ratio: auto;
-  max-height: none;
-  flex: 1.65 1 56%;
-  min-height: 225px;
+  aspect-ratio: 1 / 1.08;
   background: var(--paper);
 }
 
