@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/pinease-ar.css?v=12" />
+  <link rel="stylesheet" href="./css/pinease-ar.css?v=14" />
   <script src="./js/camera-rear.js"></script>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  <script src="./js/coaster-ar.js?v=13"></script>
+  <script src="./js/coaster-ar.js?v=14"></script>
   <style>
     body {
       overflow: hidden;
@@ -314,16 +314,15 @@
     #event-panel {
       position: fixed;
       left: 50%;
-      top: calc(46px + env(safe-area-inset-top));
-      bottom: max(14px, env(safe-area-inset-bottom));
+      top: calc(48px + env(safe-area-inset-top));
+      bottom: max(18px, env(safe-area-inset-bottom));
       transform: translateX(-50%);
-      margin: auto 0;
-      height: fit-content;
-      max-height: calc(100dvh - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       z-index: 25;
       pointer-events: auto;
       touch-action: manipulation;
-      width: min(92vw, 404px);
+      width: min(91vw, 410px);
+      max-height: 700px;
+      margin: auto 0;
     }
   </style>
 </head>
@@ -432,7 +431,7 @@
     <footer class="sheet-foot">
       <div id="sheet-pager" class="sheet-pager">
         <button id="nav-prev" class="sheet-nav-btn" type="button" aria-label="Previous">←</button>
-        <span id="event-progress">01 / 24</span>
+        <span id="event-progress">24 / 24</span>
         <button id="nav-next" class="sheet-nav-btn" type="button" aria-label="Next">→</button>
       </div>
       <button id="btn-to-archive" class="sheet-archive-btn" type="button" hidden>看以往活动（可旋转） →</button>

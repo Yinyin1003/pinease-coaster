@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/pinease-ar.css?v=12" />
+  <link rel="stylesheet" href="./css/pinease-ar.css?v=14" />
   <style>
     body {
       min-height: 100vh;
@@ -159,7 +159,8 @@
 
     .sheet-preview {
       width: min(420px, 100%);
-      height: auto;
+      height: min(650px, 82vh);
+      min-height: 540px;
     }
 
     .gallery-foot {
@@ -235,7 +236,7 @@
         <footer class="sheet-foot">
           <div id="sheet-pager" class="sheet-pager">
             <button id="nav-prev" class="sheet-nav-btn" type="button" aria-label="Previous">←</button>
-            <span id="event-progress">01 / 24</span>
+            <span id="event-progress">24 / 24</span>
             <button id="nav-next" class="sheet-nav-btn" type="button" aria-label="Next">→</button>
           </div>
           <button id="btn-to-archive" class="sheet-archive-btn" type="button" hidden>看以往活动（可旋转） →</button>
@@ -338,8 +339,9 @@
         } else {
           var wasLocked = mode === 'upcoming';
           mode = 'archive';
-          if ((wasLocked || jumpToPast) && carouselEvents.length > 1 && idx === 0) {
-            idx = 1;
+          var lastIdx = carouselEvents.length - 1;
+          if ((wasLocked || jumpToPast) && lastIdx > 0 && idx === lastIdx) {
+            idx = lastIdx - 1;
           }
           accumDeg = 0;
         }
@@ -409,7 +411,7 @@
 
         if (!isLocked) {
           document.getElementById('event-progress').textContent =
-            String(idx + 1).padStart(2, '0') + ' / ' + String(carouselEvents.length).padStart(2, '0');
+            String(e.number).padStart(2, '0') + ' / ' + String(carouselEvents.length).padStart(2, '0');
         }
 
         var ticket = document.getElementById('event-ticket');
@@ -533,17 +535,17 @@
       fetch('./data/events.json?v=5', { cache: 'no-cache' })
         .then(function (r) { return r.json(); })
         .then(function (data) {
-          var all = (data.events || []).slice().sort(function (a, b) { return b.number - a.number; });
-          carouselEvents = all.slice();
+          var all = (data.events || []).slice().sort(function (a, b) { return a.number - b.number; });
+          carouselEvents = all.slice(); // #001 (01/24) .. #024 (24/24)
           upcomingEvent = null;
-          for (var i = 0; i < all.length; i++) {
+          for (var i = all.length - 1; i >= 0; i--) {
             if (all[i].upcoming || all[i].ticketUrl) {
               upcomingEvent = all[i];
               break;
             }
           }
           mode = 'archive';
-          idx = 0; // Start on #024 as the first rotatable event
+          idx = Math.max(0, carouselEvents.length - 1); // Start on #024 (24/24)
           render(false);
           updateStylus();
           requestAnimationFrame(raf);

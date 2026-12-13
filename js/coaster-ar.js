@@ -90,7 +90,7 @@
         return e.number > 0 && (e.title || e.titleZh);
       })
       .sort(function (a, b) {
-        return b.number - a.number;
+        return a.number - b.number;
       });
   }
 
@@ -191,18 +191,18 @@
         })
         .then(function (events) {
           self.allEvents = events;
-          self.carouselEvents = events.slice();
+          self.carouselEvents = events.slice(); // Ascending: #001 (01/24) .. #024 (24/24)
           self.upcomingEvent = null;
-          for (var i = 0; i < events.length; i++) {
+          for (var i = events.length - 1; i >= 0; i--) {
             if (events[i].upcoming || events[i].ticketUrl) {
               self.upcomingEvent = events[i];
               break;
             }
           }
           self.loaded = self.carouselEvents.length > 0;
-          self.currentIndex = 0; // Start on #024 (latest concert) as the very first rotatable item
+          self.currentIndex = Math.max(0, self.carouselEvents.length - 1); // Start on #024 (24/24)
           if (!self.loaded) return;
-          self.preloadAround(0);
+          self.preloadAround(self.currentIndex);
           if (self._pendingUpcoming && self.upcomingEvent) {
             self._pendingUpcoming = false;
             self.openUpcoming();
@@ -250,9 +250,10 @@
       }
       var wasLocked = this.mode === 'upcoming';
       this.mode = 'archive';
-      // When leaving the locked upcoming view via "Browse past events", step to the first past event (#023)
-      if ((wasLocked || jumpToPast) && this.carouselEvents.length > 1 && this.currentIndex === 0) {
-        this.currentIndex = 1;
+      // When leaving the locked upcoming view via "Past events", step back from #024 (24/24) to #023 (23/24)
+      var lastIdx = this.carouselEvents.length - 1;
+      if ((wasLocked || jumpToPast) && lastIdx > 0 && this.currentIndex === lastIdx) {
+        this.currentIndex = lastIdx - 1;
       }
       this.resetSpinCalibration();
       if (this.scanningEl) this.scanningEl.classList.add('hidden');
@@ -506,7 +507,7 @@
 
       if (this.progressEl && !isLocked) {
         this.progressEl.textContent =
-          String(this.currentIndex + 1).padStart(2, '0') + ' / ' + String(this.carouselEvents.length).padStart(2, '0');
+          String(e.number).padStart(2, '0') + ' / ' + String(this.carouselEvents.length).padStart(2, '0');
       }
 
       if (this.ticketEl) {
