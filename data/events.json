@@ -40,7 +40,8 @@
       "summary": "An afternoon of laughter and connection featuring Joe Wong, celebrating sharp wit, cultural perspectives, and the joy of live comedy.",
       "summaryZh": "妙语连珠的午后脱口秀，在跨文化幽默与共鸣中重拾现场喜剧的温度。",
       "cover": "./assets/covers/023.jpg",
-      "url": "https://pinease.us/023-joe-wong-live-in-new-york-go-back-to-america"
+      "url": "https://pinease.us/023-joe-wong-live-in-new-york-go-back-to-america",
+      "coverPos": "50% 62%"
     },
     {
       "id": "022",
@@ -57,7 +58,8 @@
       "summary": "A curated autumn chamber music experience celebrating timeless melodies, seasonal beauty, and the warmth of live music.",
       "summaryZh": "秋日策展室内乐之夜，以经典旋律与探戈律动呈现现场音乐的深情与暖意。",
       "cover": "./assets/covers/022.jpg",
-      "url": "https://pinease.us/022-songs-of-autumn-love-ghosts-and-tango"
+      "url": "https://pinease.us/022-songs-of-autumn-love-ghosts-and-tango",
+      "coverPos": "50% 60%"
     },
     {
       "id": "021",
@@ -74,7 +76,8 @@
       "summary": "A curated cultural gathering inspired by the traditions of the Mid-Autumn Festival, bringing together moonlit traditions, hands-on experiences, traditional games, and live performances in an immersive journey through New York.",
       "summaryZh": "以中秋传统为灵感打造的沉浸式文化聚会，汇聚手作体验、传统游艺与现场演出。",
       "cover": "./assets/covers/021.jpg",
-      "url": "https://pinease.us/021-mid-autumn-festival-fair"
+      "url": "https://pinease.us/021-mid-autumn-festival-fair",
+      "coverPos": "50% 85%"
     },
     {
       "id": "020",
@@ -91,7 +94,8 @@
       "summary": "An exclusive live conversation with the creators and musicians of Black Myth: Wukong, featuring behind-the-scenes stories, soundtrack discussions, and audience Q&A, celebrating creativity, collaboration, and the global impact of Chinese game culture.",
       "summaryZh": "与《黑神话：悟空》主创及音乐人面对面，分享幕后故事、原声创作与文化出海。",
       "cover": "./assets/covers/020.jpg",
-      "url": "https://pinease.us/020-black-myth-wukong-global-concert-music-talk"
+      "url": "https://pinease.us/020-black-myth-wukong-global-concert-music-talk",
+      "coverPos": "50% 60%"
     },
     {
       "id": "019",
@@ -108,7 +112,8 @@
       "summary": "A concerto concert tracing the evolution of the genre through masterpieces by Vivaldi, Mendelssohn, Sarasate, and Gershwin, celebrating dialogue, virtuosity, and harmony across centuries.",
       "summaryZh": "横跨维瓦尔第、门德尔松、萨拉萨蒂与格什温，在协奏对话中感受跨越世纪的回响。",
       "cover": "./assets/covers/019.jpg",
-      "url": "https://pinease.us/019-a-journey-of-musical-masterpieces"
+      "url": "https://pinease.us/019-a-journey-of-musical-masterpieces",
+      "coverPos": "50% 72%"
     },
     {
       "id": "018",
@@ -125,7 +130,8 @@
       "summary": "A curated cultural gathering inspired by the traditions of the Dragon Boat Festival, weaving together intangible heritage, interactive experiences, and contemporary community engagement.",
       "summaryZh": "串联端午非遗技艺、互动体验与当代社群连结的节日文化聚会。",
       "cover": "./assets/covers/018.jpg",
-      "url": "https://pinease.us/018-imersive-dragon-boat-festival-fair-in-nyc"
+      "url": "https://pinease.us/018-imersive-dragon-boat-festival-fair-in-nyc",
+      "coverPos": "50% 62%"
     },
     {
       "id": "017",
@@ -142,7 +148,8 @@
       "summary": "A curated chamber music experience exploring the artistic language of film scores across cultures and eras, transforming cinematic sound into a live, intimate journey of memory, emotion, and imagination.",
       "summaryZh": "以室内乐演绎跨越时代与文化的银幕原声，将影像记忆化作近距离的声景旅程。",
       "cover": "./assets/covers/017.jpg",
-      "url": "https://pinease.us/017-movie-melodies-that-moved-us-through-the-years"
+      "url": "https://pinease.us/017-movie-melodies-that-moved-us-through-the-years",
+      "coverPos": "50% 55%"
     },
     {
       "id": "016",
@@ -159,7 +166,8 @@
       "summary": "A career development salon blending real-world insights, strategic decision-making frameworks, and open networking into a practical journey for navigating uncertainty and building long-term professional growth in a rapidly shifting global landscape.",
       "summaryZh": "结合真实行业洞察、决策框架与开放交流，在变化时代中厘清长期职业方向。",
       "cover": "./assets/covers/016.jpg",
-      "url": "https://pinease.us/016-build-your-career-path"
+      "url": "https://pinease.us/016-build-your-career-path",
+      "coverPos": "50% 58%"
     },
     {
       "id": "015",
@@ -176,7 +184,8 @@
       "summary": "An immersive meditation concert weaving sound healing and live violin-piano performance into a transformative journey within a forest-inspired gallery space.",
       "summaryZh": "在森林意象的画廊空间里，将颂钵声浴与小提琴、钢琴现场交织成静心之旅。",
       "cover": "./assets/covers/015.jpg",
-      "url": "https://pinease.us/015-sound-healing-and-music-meditation"
+      "url": "https://pinease.us/015-sound-healing-and-music-meditation",
+      "coverPos": "50% 22%"
     },
     {
       "id": "014",
@@ -193,7 +202,8 @@
       "summary": "A Four Seasons concert bringing Vivaldi’s timeless masterpiece to life through live performance in a sacred church setting.",
       "summaryZh": "在静谧教堂空间奏响维瓦尔第不朽名作《四季》，以弦乐开启崭新一年。",
       "cover": "./assets/covers/014.jpg",
-      "url": "https://pinease.us/014-the-four-seasons-a-new-chapter"
+      "url": "https://pinease.us/014-the-four-seasons-a-new-chapter",
+      "coverPos": "50% 65%"
     },
     {
       "id": "013",
@@ -210,7 +220,8 @@
       "summary": "A candlelit Halloween concert combining classical & film music appreciation and live performances in an immersive, festive atmosphere",
       "summaryZh": "烛影摇曳中的万圣音乐之夜，融古典与电影配乐导赏及现场演奏于一体。",
       "cover": "./assets/covers/013.jpg",
-      "url": "https://pinease.us/013-candlelight-concert-on-phantom-of-halloween"
+      "url": "https://pinease.us/013-candlelight-concert-on-phantom-of-halloween",
+      "coverPos": "50% 68%"
     },
     {
       "id": "012",
@@ -227,7 +238,8 @@
       "summary": "An engaging afternoon exploring the rise of short dramas — featuring creators, producers, and media experts discussing their creative journeys, industry insights, and the global potential of this fast-growing storytelling format",
       "summaryZh": "汇聚创作者、制片人与媒体观察者，共探短剧出海的创作脉络与北美市场潜力。",
       "cover": "./assets/covers/012.jpg",
-      "url": "https://pinease.us/012-short-dramas-the-next-big-wave-in-north-america"
+      "url": "https://pinease.us/012-short-dramas-the-next-big-wave-in-north-america",
+      "coverPos": "50% 18%"
     },
     {
       "id": "011",
@@ -244,7 +256,8 @@
       "summary": "An inspiring afternoon with forensic scientist Dr. Henry C. Lee, featuring personal reflections, case insights from his legendary career, and thought-provoking perspectives on science, justice, and society",
       "summaryZh": "与著名刑侦鉴识专家李昌钰近距离对话，回望传奇生涯，思辨科学、公正与社会。",
       "cover": "./assets/covers/011.jpg",
-      "url": "https://pinease.us/011-behind-the-trial-by-detective-henry-lee"
+      "url": "https://pinease.us/011-behind-the-trial-by-detective-henry-lee",
+      "coverPos": "50% 28%"
     },
     {
       "id": "010",
@@ -261,7 +274,8 @@
       "summary": "A special afternoon with ballet artist Jiayong Sun, featuring personal stories, artistic insights, and a live demonstration from Lady White Snake",
       "summaryZh": "芭蕾艺术家孙佳勇亲述创作心路与艺术见解，并带来《白蛇》现场片段示范。",
       "cover": "./assets/covers/010.jpg",
-      "url": "https://pinease.us/010-jiayong-sun-and-the-story-of-lady-white-snake"
+      "url": "https://pinease.us/010-jiayong-sun-and-the-story-of-lady-white-snake",
+      "coverPos": "50% 32%"
     },
     {
       "id": "009",
@@ -278,7 +292,8 @@
       "summary": "A unique lecture-recital by acclaimed pianist Ying Li, blending live performance with insightful storytelling",
       "summaryZh": "青年钢琴家李颖集演奏与讲述于一体，带领观众聆听钢琴艺术的百年流变。",
       "cover": "./assets/covers/009.jpg",
-      "url": "https://pinease.us/009-lecture-recital-the-evolution-of-the-piano"
+      "url": "https://pinease.us/009-lecture-recital-the-evolution-of-the-piano",
+      "coverPos": "50% 14%"
     },
     {
       "id": "008",
@@ -295,7 +310,8 @@
       "summary": "A live poetry recitation accompanied by violin, piano, and cello",
       "summaryZh": "诗歌朗诵与小提琴、钢琴、大提琴即兴对话，交织文字、声响与衣物的感官现场。",
       "cover": "./assets/covers/008.jpg",
-      "url": "https://pinease.us/008-improv-night-poetry-music-and-clothes"
+      "url": "https://pinease.us/008-improv-night-poetry-music-and-clothes",
+      "coverPos": "50% 22%"
     },
     {
       "id": "007",
@@ -312,7 +328,8 @@
       "summary": "An artist's digital painting diary of the Russia-Ukraine War, composed of over a thousand works",
       "summaryZh": "以逾千幅数字绘画记录俄乌冲突中的个体命运，展开关于时代记忆的深度对话。",
       "cover": "./assets/covers/007.jpg",
-      "url": "https://pinease.us/007-ukraine-every-day"
+      "url": "https://pinease.us/007-ukraine-every-day",
+      "coverPos": "50% 82%"
     },
     {
       "id": "006",
@@ -329,7 +346,8 @@
       "summary": "A Chinese-style music concert blending Eastern and Western instruments",
       "summaryZh": "东西方乐器同台对话，以中国意境与现代编排奏响春日弦歌。",
       "cover": "./assets/covers/006.jpg",
-      "url": "https://pinease.us/006-blossoms-of-marchstrings-across-east-and-west"
+      "url": "https://pinease.us/006-blossoms-of-marchstrings-across-east-and-west",
+      "coverPos": "50% 78%"
     },
     {
       "id": "005",
@@ -346,7 +364,8 @@
       "summary": "An Interview with ABT Soloist Fangqi Li",
       "summaryZh": "专访美国芭蕾舞剧院独舞演员李方琪，走进聚光灯背后的坚持与热爱。",
       "cover": "./assets/covers/005.jpg",
-      "url": "https://pinease.us/005-abt-soloist-fangqi-lis-ballet-journey"
+      "url": "https://pinease.us/005-abt-soloist-fangqi-lis-ballet-journey",
+      "coverPos": "50% 22%"
     },
     {
       "id": "004",
@@ -363,7 +382,8 @@
       "summary": "A performance that mixed the rhythmic energy of Latin jazz with the evocative sounds of the Chinese Erhu",
       "summaryZh": "当炽热奔放的拉丁爵士邂逅悠扬二胡，碰撞出令人耳目一新的跨文化律动。",
       "cover": "./assets/covers/004.jpg",
-      "url": "https://pinease.us/004-latin-jazz-chinese-fusion-ensemble"
+      "url": "https://pinease.us/004-latin-jazz-chinese-fusion-ensemble",
+      "coverPos": "50% 60%"
     },
     {
       "id": "003",
@@ -380,7 +400,8 @@
       "summary": "A showcase of violin and piano virtuosity",
       "summaryZh": "岁末华章，以精湛的小提琴与钢琴炫技曲目点亮冬日纽约夜晚。",
       "cover": "./assets/covers/003.jpg",
-      "url": "https://pinease.us/003-festive-rhapsody-concert"
+      "url": "https://pinease.us/003-festive-rhapsody-concert",
+      "coverPos": "50% 35%"
     },
     {
       "id": "002",
@@ -397,7 +418,8 @@
       "summary": "A seminar on sharing career transitions and entrepreneurship",
       "summaryZh": "真诚分享职业转身与从零创业的一线经验，为探索者搭建交流桥梁。",
       "cover": "./assets/covers/002.jpg",
-      "url": "https://pinease.us/002-entrepreneurship-seminar"
+      "url": "https://pinease.us/002-entrepreneurship-seminar",
+      "coverPos": "50% 25%"
     },
     {
       "id": "001",
@@ -414,7 +436,8 @@
       "summary": "A concert featuring an introduction to classical music appreciation and live performances",
       "summaryZh": "青松首场音乐之夜，集古典音乐导赏与现场演奏于一体，自此开启纽约相聚。",
       "cover": "./assets/covers/001.jpg",
-      "url": "https://pinease.us/001-violin-and-piano-concert"
+      "url": "https://pinease.us/001-violin-and-piano-concert",
+      "coverPos": "50% 20%"
     }
   ]
 }

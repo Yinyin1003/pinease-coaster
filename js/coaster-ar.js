@@ -5,11 +5,12 @@
   var SWITCH_COOLDOWN_MS = 460;
   var STEP_DEG = 44;
   var LOST_HIDE_MS = 1200;
+  var INTRO_HOLD_MS = 4500;
   var REMOTE_FEED =
     typeof window !== 'undefined' && window.PINEASE_EVENTS_URL
       ? window.PINEASE_EVENTS_URL
       : null;
-  var LOCAL_FEED = './data/events.json?v=3';
+  var LOCAL_FEED = './data/events.json?v=4';
 
   function shortestAngleDiff(from, to) {
     var d = to - from;
@@ -81,6 +82,7 @@
           summaryZh: e.summaryZh || e.summary || '',
           cover: e.cover || '',
           coverFit: e.coverFit || 'cover',
+          coverPos: e.coverPos || '50% 50%',
           ticketUrl: e.ticketUrl || '',
           url: e.url || '',
         };
@@ -119,6 +121,9 @@
       this.archiveEvents = [];
       // 'upcoming' (pinned, never rotates or hides) | 'archive' (rotates with coaster)
       this.mode = 'archive';
+      this.pinnedUpcoming = false;
+      this.hasDoneIntro = false;
+      this._introTimer = null;
       this._pendingUpcoming = false;
       this.loaded = false;
       this.tracking = false;
@@ -167,7 +172,8 @@
       window.__PINEASE_AR_CTRL = {
         step: function (dir) { self.step(dir); },
         setMode: function (m) { self.setMode(m); },
-        openUpcoming: function () { self.openUpcoming(); },
+        openUpcoming: function () { self.openUpcoming(true); },
+        pinUpcoming: function () { self.pinUpcoming(); },
         refreshLang: function () { self.renderCurrent(false); },
       };
 
@@ -236,7 +242,23 @@
       }
     },
 
-    openUpcoming: function () {
+    clearIntroTimer: function () {
+      if (this._introTimer) {
+        clearTimeout(this._introTimer);
+        this._introTimer = null;
+      }
+    },
+
+    pinUpcoming: function () {
+      this.pinnedUpcoming = true;
+      this.hasDoneIntro = true;
+      this.clearIntroTimer();
+    },
+
+    openUpcoming: function (fromUser) {
+      if (fromUser !== false) {
+        this.pinUpcoming();
+      }
       if (!this.upcomingEvent) {
         if (!this.loaded) this._pendingUpcoming = true;
         return;
@@ -252,9 +274,12 @@
 
     setMode: function (nextMode) {
       if (nextMode === 'upcoming' && this.upcomingEvent) {
-        this.openUpcoming();
+        this.openUpcoming(true);
         return;
       }
+      this.clearIntroTimer();
+      this.hasDoneIntro = true;
+      this.pinnedUpcoming = false;
       this.mode = 'archive';
       this.resetSpinCalibration();
       if (this.targetVisible) {
@@ -342,6 +367,28 @@
         self.tracking = true;
         self.resetSpinCalibration();
         if (self.scanningEl) self.scanningEl.classList.add('hidden');
+
+        // On the very first scan, spotlight the upcoming concert for a few seconds, then glide into rotatable archive
+        if (!self.hasDoneIntro && !self.pinnedUpcoming && self.upcomingEvent) {
+          self.hasDoneIntro = true;
+          self.mode = 'upcoming';
+          self.renderCurrent(false);
+          self.showPanel();
+          self.clearIntroTimer();
+          self._introTimer = setTimeout(function () {
+            self._introTimer = null;
+            if (self.pinnedUpcoming || self.mode !== 'upcoming') return;
+            self.mode = 'archive';
+            self.resetSpinCalibration();
+            if (self.targetVisible) {
+              self.renderCurrent(true);
+            } else {
+              self.pause();
+            }
+          }, INTRO_HOLD_MS);
+          return;
+        }
+
         self.renderCurrent(false);
         self.showPanel();
       }, START_DELAY_MS);
@@ -405,18 +452,21 @@
       }
     },
 
-    swapCover: function (src, alt, isPoster) {
+    swapCover: function (src, alt, isPoster, pos) {
       if (this.plateEl) {
         this.plateEl.classList.toggle('is-poster', Boolean(isPoster));
       }
       if (!this.imgA || !this.imgB) return;
+      var objPos = isPoster ? 'center top' : (pos || '50% 50%');
       var cur = this._activeImgSlot === 0 ? this.imgA : this.imgB;
       var nxt = this._activeImgSlot === 0 ? this.imgB : this.imgA;
       if (cur.getAttribute('data-src') === src) {
         cur.alt = alt;
+        cur.style.objectPosition = objPos;
         return;
       }
       var self = this;
+      nxt.style.objectPosition = objPos;
       nxt.onload = function () {
         nxt.classList.remove('is-fade');
         cur.classList.add('is-fade');
@@ -460,7 +510,7 @@
 
       var titleTxt = isZh ? (e.titleZh || e.title) : (e.title || e.titleZh);
       if (e.cover) {
-        this.swapCover(e.cover, titleTxt, e.coverFit === 'poster');
+        this.swapCover(e.cover, titleTxt, e.coverFit === 'poster', e.coverPos);
       }
 
       if (this.numberEl) this.numberEl.textContent = 'PINEASE' + e.id;
@@ -475,7 +525,16 @@
       if (this.dateEl) {
         var dt = formatDate(e.date, isZh);
         var tm = isZh ? e.timeZh : e.time;
-        this.dateEl.textContent = tm ? dt + ' · ' + tm : dt;
+        this.dateEl.textContent = '';
+        var daySpan = document.createElement('span');
+        daySpan.textContent = dt;
+        this.dateEl.appendChild(daySpan);
+        if (tm) {
+          var timeSpan = document.createElement('span');
+          timeSpan.className = 'sheet-time';
+          timeSpan.textContent = tm;
+          this.dateEl.appendChild(timeSpan);
+        }
       }
       if (this.titleEl) this.titleEl.textContent = titleTxt;
       if (this.bylineEl) {
@@ -570,6 +629,7 @@
     },
 
     remove: function () {
+      this.clearIntroTimer();
       if (this._lostDefer) clearTimeout(this._lostDefer);
       if (this.startTimer) clearTimeout(this.startTimer);
       this.pause();

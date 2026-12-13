@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/pinease-ar.css?v=7" />
+  <link rel="stylesheet" href="./css/pinease-ar.css?v=8" />
   <style>
     body {
       min-height: 100vh;
@@ -259,6 +259,9 @@
       var upcomingEvent = null;
       var archiveEvents = [];
       var mode = 'upcoming'; // 'upcoming' (still, ticket-friendly) | 'archive' (rotatable)
+      var pinnedUpcoming = false;
+      var introTimer = null;
+      var INTRO_HOLD_MS = 4500;
       var idx = 0;
       var lang = 'zh';
       var angleDeg = 0;
@@ -304,11 +307,17 @@
         fill.style.opacity = w > 1 ? '1' : '0';
       }
 
-      function swapCover(src, alt, isPoster) {
+      function swapCover(src, alt, isPoster, pos) {
         plate.classList.toggle('is-poster', Boolean(isPoster));
+        var objPos = isPoster ? 'center top' : (pos || '50% 50%');
         var cur = activeSlot === 0 ? imgA : imgB;
         var nxt = activeSlot === 0 ? imgB : imgA;
-        if (cur.getAttribute('data-src') === src) { cur.alt = alt; return; }
+        if (cur.getAttribute('data-src') === src) {
+          cur.alt = alt;
+          cur.style.objectPosition = objPos;
+          return;
+        }
+        nxt.style.objectPosition = objPos;
         nxt.onload = function () {
           nxt.classList.remove('is-fade');
           cur.classList.add('is-fade');
@@ -319,12 +328,27 @@
         nxt.src = src;
       }
 
-      function setMode(nextMode) {
+      function clearIntro() {
+        if (introTimer) {
+          clearTimeout(introTimer);
+          introTimer = null;
+        }
+      }
+
+      function pinUpcoming() {
+        pinnedUpcoming = true;
+        clearIntro();
+      }
+
+      function setMode(nextMode, fromUser) {
+        clearIntro();
         if (nextMode === 'upcoming' && upcomingEvent) {
+          if (fromUser !== false) pinnedUpcoming = true;
           mode = 'upcoming';
           accumDeg = 0;
           dragging = false;
         } else {
+          pinnedUpcoming = false;
           mode = 'archive';
           accumDeg = 0;
         }
@@ -353,7 +377,7 @@
         tabArchiveLabel.textContent = isZh ? '以往活动 · 旋转翻阅' : 'Archive · Rotate';
 
         var titleTxt = isZh ? (e.titleZh || e.title || '') : (e.title || e.titleZh || '');
-        swapCover(e.cover, titleTxt, e.coverFit === 'poster');
+        swapCover(e.cover, titleTxt, e.coverFit === 'poster', e.coverPos);
 
         document.getElementById('event-number').textContent = 'PINEASE' + e.id;
         var liveEl = document.getElementById('event-live');
@@ -366,7 +390,17 @@
 
         var dt = formatDate(e.date, isZh);
         var tm = isZh ? (e.timeZh || '') : (e.time || '');
-        document.getElementById('event-date').textContent = tm ? dt + ' · ' + tm : dt;
+        var dateEl = document.getElementById('event-date');
+        dateEl.textContent = '';
+        var daySpan = document.createElement('span');
+        daySpan.textContent = dt;
+        dateEl.appendChild(daySpan);
+        if (tm) {
+          var timeSpan = document.createElement('span');
+          timeSpan.className = 'sheet-time';
+          timeSpan.textContent = tm;
+          dateEl.appendChild(timeSpan);
+        }
 
         document.getElementById('event-title').textContent = titleTxt;
         var g = isZh ? (e.guestsZh || e.guests || '') : (e.guests || e.guestsZh || '');
@@ -477,9 +511,11 @@
         addAngle(ev.deltaY * 0.16);
       }, { passive: false });
 
-      tabUpcoming.onclick = function () { setMode('upcoming'); };
-      tabArchive.onclick = function () { setMode('archive'); };
-      archiveJumpEl.onclick = function () { setMode('archive'); };
+      tabUpcoming.onclick = function () { setMode('upcoming', true); };
+      tabArchive.onclick = function () { setMode('archive', true); };
+      archiveJumpEl.onclick = function () { setMode('archive', true); };
+      document.getElementById('event-ticket').addEventListener('pointerdown', pinUpcoming);
+      document.getElementById('event-link').addEventListener('pointerdown', pinUpcoming);
 
       document.getElementById('nav-prev').onclick = function () { angleDeg -= STEP_DEG; accumDeg = 0; updateStylus(); step(-1); };
       document.getElementById('nav-next').onclick = function () { angleDeg += STEP_DEG; accumDeg = 0; updateStylus(); step(1); };
@@ -498,7 +534,7 @@
         render(false);
       };
 
-      fetch('./data/events.json?v=3', { cache: 'no-cache' })
+      fetch('./data/events.json?v=4', { cache: 'no-cache' })
         .then(function (r) { return r.json(); })
         .then(function (data) {
           var all = (data.events || []).slice().sort(function (a, b) { return b.number - a.number; });
@@ -517,6 +553,17 @@
           render(false);
           updateStylus();
           requestAnimationFrame(raf);
+
+          // Spotlight the upcoming concert for a few seconds, then glide into rotatable archive
+          if (upcomingEvent) {
+            clearIntro();
+            introTimer = setTimeout(function () {
+              introTimer = null;
+              if (!pinnedUpcoming && mode === 'upcoming') {
+                setMode('archive', false);
+              }
+            }, INTRO_HOLD_MS);
+          }
         });
     })();
   </script>
