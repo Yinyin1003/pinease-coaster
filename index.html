@@ -4,237 +4,341 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>青松 · 活动纪念杯垫</title>
-  <meta name="description" content="扫描青松纪念杯垫，旋转查看往期活动。" />
+  <title>青松 PINEASE · 活动纪念杯垫</title>
+  <meta name="description" content="青松 PINEASE 纪念杯垫 WebAR — 旋转杯垫翻阅纽约往期活动。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Newsreader:ital,opsz,wght@1,6..72,400&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/pinease-ar.css?v=2" />
   <script src="./js/camera-rear.js"></script>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  <script src="./js/coaster-ar.js?v=1"></script>
+  <script src="./js/coaster-ar.js?v=2"></script>
   <style>
-    :root {
-      --pine: #2e5a44;
-      --pine-deep: #1c3a2c;
-      --cream: #f5f0e6;
-      --ink: #1a2420;
-      --gold: #c4a86e;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      height: 100%;
+    body {
       overflow: hidden;
-      font-family: "Noto Sans SC", system-ui, sans-serif;
-      background: #0b1210;
-      color: var(--cream);
+      background: #12241B;
     }
-    .hidden { display: none !important; }
 
+    /* ---- Start Screen: Warm Mist paper stock + PINEASE identity ---- */
     #start-overlay {
       position: fixed;
       inset: 0;
       z-index: 40;
+      background-color: var(--warm-mist);
+      background-image: url("./assets/brand/triangle-pattern.png");
+      background-size: 180px auto;
+      background-blend-mode: multiply;
+      color: var(--charcoal);
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 28px;
-      padding: 32px 24px;
-      background:
-        radial-gradient(ellipse 80% 60% at 50% 20%, rgba(46, 90, 68, 0.45), transparent 70%),
-        linear-gradient(165deg, #13241c 0%, #0b1210 55%, #1a2e24 100%);
-      text-align: center;
+      justify-content: space-between;
+      padding: calc(14px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));
+      overflow-y: auto;
     }
-    .brand {
-      font-family: "Cormorant Garamond", "Songti SC", serif;
-      font-size: clamp(2rem, 8vw, 2.8rem);
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      margin: 0;
-      color: var(--cream);
-    }
-    .brand span {
-      display: block;
-      font-size: 0.42em;
-      letter-spacing: 0.28em;
-      opacity: 0.75;
-      margin-top: 6px;
-      font-family: "Noto Sans SC", sans-serif;
-      font-weight: 400;
-    }
-    .lede {
-      margin: 0;
-      max-width: 18rem;
-      font-size: 0.95rem;
-      line-height: 1.55;
-      opacity: 0.82;
-    }
-    .guides {
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .guide {
-      width: 140px;
-      padding: 14px 12px;
-      border: 1px solid rgba(245, 240, 230, 0.18);
-      border-radius: 16px;
-      background: rgba(245, 240, 230, 0.06);
-      font-size: 0.82rem;
-      line-height: 1.4;
-    }
-    .guide strong {
-      display: block;
-      margin-bottom: 4px;
-      color: var(--gold);
-      font-weight: 500;
-    }
-    #start-btn {
-      border: none;
-      border-radius: 999px;
-      min-width: 168px;
-      padding: 14px 28px;
-      font-size: 1rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      color: var(--cream);
-      background: var(--pine);
-      box-shadow: 0 10px 28px rgba(46, 90, 68, 0.35);
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-    #start-btn:active { transform: scale(0.97); }
 
-    #scanning-overlay {
+    /* Subtle veil so triangle pattern stays airy */
+    #start-overlay::before {
+      content: "";
       position: fixed;
       inset: 0;
-      z-index: 5;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: rgba(242, 238, 232, 0.82);
       pointer-events: none;
     }
-    .scanner {
-      width: min(62vw, 250px);
-      height: min(62vw, 250px);
-      border-radius: 50%;
-      border: 1.5px solid rgba(245, 240, 230, 0.35);
-      box-shadow: 0 0 0 1px rgba(196, 168, 110, 0.25);
-      position: relative;
-    }
-    .scanner::after {
-      content: "对准杯垫正面";
-      position: absolute;
-      left: 50%;
-      bottom: -36px;
-      transform: translateX(-50%);
-      white-space: nowrap;
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      color: rgba(245, 240, 230, 0.85);
-      text-shadow: 0 1px 8px rgba(0,0,0,0.6);
+
+    #start-overlay > * { position: relative; z-index: 1; }
+
+    .start-top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--pine);
+      z-index: 2;
     }
 
-    #event-panel {
-      position: fixed;
-      left: 50%;
-      bottom: max(18px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      z-index: 20;
-      width: min(92vw, 380px);
-      border-radius: 20px;
-      overflow: hidden;
-      background: rgba(245, 240, 230, 0.94);
-      color: var(--ink);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+    .start-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--stone-hair);
+      padding-bottom: 10px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--pine);
     }
-    #event-panel.is-swap {
-      animation: cardSwap 0.32s ease;
-    }
-    @keyframes cardSwap {
-      from { opacity: 0.35; transform: translateX(-50%) translateY(10px); }
-      to { opacity: 1; transform: translateX(-50%) translateY(0); }
-    }
-    .event-cover-wrap {
-      aspect-ratio: 16 / 10;
-      background: #dfe8e2;
-      overflow: hidden;
-    }
-    #event-cover {
+
+    .start-core {
+      margin: auto 0;
+      padding: 20px 0;
+      max-width: 380px;
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      align-self: center;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .start-logo {
+      width: min(210px, 58vw);
+      height: auto;
       display: block;
     }
-    .event-body {
-      padding: 14px 16px 16px;
+
+    .start-triad {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    #event-number {
-      display: inline-block;
-      font-family: "Cormorant Garamond", serif;
-      font-size: 0.95rem;
-      letter-spacing: 0.08em;
+
+    .start-triad-zh {
+      font-family: var(--font-sans-cjk);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--charcoal);
+      margin: 0;
+    }
+
+    .start-triad-en {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 17px;
       color: var(--pine);
-      margin-bottom: 4px;
+      margin: 0;
     }
-    #event-title {
-      margin: 0 0 6px;
-      font-size: 1.05rem;
-      line-height: 1.35;
-      font-weight: 600;
+
+    .start-steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
-    #event-meta {
-      margin: 0 0 10px;
-      font-size: 0.82rem;
-      line-height: 1.4;
-      opacity: 0.72;
+
+    .start-step {
+      border: 1px solid var(--stone-hair);
+      background: rgba(247, 245, 241, 0.85);
+      padding: 12px 12px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .event-foot {
+
+    .start-step-no {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--sea-foam-dark);
+    }
+
+    .start-step-zh {
+      font-family: var(--font-sans-cjk);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--charcoal);
+    }
+
+    .start-step-en {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--charcoal-muted);
+      line-height: 1.3;
+    }
+
+    .lang-prompt {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--charcoal-muted);
+      margin: 4px 0 -8px;
+    }
+
+    .lang-prompt span {
+      font-family: var(--font-sans-cjk);
+      letter-spacing: 0.1em;
+    }
+
+    .lang-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .start-footer {
+      border-top: 1px solid var(--stone-hair);
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--charcoal-muted);
+    }
+
+    /* ---- AR Top Floating Bar ---- */
+    #ar-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-    }
-    #event-counter {
-      font-size: 0.75rem;
-      letter-spacing: 0.02em;
-      opacity: 0.65;
-    }
-    #event-link {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--pine);
-      text-decoration: none;
-      border-bottom: 1px solid rgba(46, 90, 68, 0.35);
-      padding-bottom: 1px;
+      background: linear-gradient(to bottom, rgba(18, 36, 27, 0.72), transparent);
+      pointer-events: none;
     }
 
-    #page-refresh-btn {
-      position: fixed;
-      right: max(12px, env(safe-area-inset-right));
-      bottom: max(16px, env(safe-area-inset-bottom));
-      z-index: 30;
-      width: 44px;
-      height: 44px;
-      border: none;
-      border-radius: 50%;
-      background: var(--cream);
-      color: var(--pine-deep);
-      font-size: 20px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    #ar-hud > * { pointer-events: auto; }
+
+    .hud-logo {
+      height: 22px;
+      width: auto;
+      display: block;
+      opacity: 0.95;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-btn {
+      appearance: none;
+      border: 1px solid rgba(242, 238, 232, 0.42);
+      border-radius: 0;
+      background: rgba(18, 36, 27, 0.62);
+      color: var(--warm-mist);
+      height: 30px;
+      padding: 0 10px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 140ms var(--ease);
+    }
+
+    .hud-btn.is-zh {
+      font-family: var(--font-sans-cjk);
+      letter-spacing: 0.08em;
+      font-size: 11px;
+    }
+
+    .hud-btn:active {
+      background: var(--pine);
+      border-color: var(--sea-foam);
+    }
+
+    .hud-btn-icon {
+      width: 30px;
+      padding: 0;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    #peek-btn {
+      display: none;
+    }
+    body.is-tracking #peek-btn {
+      display: inline-flex;
+    }
+
+    /* ---- Scanning Reticle (architectural pine geometry) ---- */
+    #scanning-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      pointer-events: none;
+    }
+
+    .reticle {
+      width: min(64vw, 252px);
+      height: min(64vw, 252px);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reticle-corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: var(--warm-mist);
+      border-style: solid;
+    }
+    .reticle-corner.tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+    .reticle-corner.tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+    .reticle-corner.bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+    .reticle-corner.br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+    .reticle-ring {
+      width: 72%;
+      height: 72%;
+      border-radius: 50%;
+      border: 1px dashed rgba(242, 238, 232, 0.55);
+      animation: slowSpin 18s linear infinite;
+    }
+
+    @keyframes slowSpin { to { transform: rotate(360deg); } }
+
+    .reticle-label {
+      background: rgba(18, 36, 27, 0.78);
+      border: 1px solid rgba(242, 238, 232, 0.28);
+      color: var(--warm-mist);
+      padding: 8px 14px;
+      font-family: var(--font-sans-cjk);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+
+    .reticle-label.is-en {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    /* ---- AR Main Folio Stage: bold presence, hints of coaster visible around edges ---- */
+    #event-panel {
+      position: fixed;
+      left: 50%;
+      top: calc(54px + env(safe-area-inset-top));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 20;
+      width: min(91vw, 412px);
+      max-height: 690px;
+      margin: auto 0;
     }
   </style>
 </head>
 <body>
   <a-scene
     id="ar-scene"
-    mindar-image="imageTargetSrc: ./assets/targets.mind; uiScanning: no; uiLoading: yes; missTolerance: 30; filterMinCF: 0.0006; filterBeta: 0.001; warmupTolerance: 4;"
+    mindar-image="imageTargetSrc: ./assets/targets.mind; uiScanning: no; uiLoading: yes; missTolerance: 35; filterMinCF: 0.0006; filterBeta: 0.001; warmupTolerance: 3;"
     color-space="sRGB"
     renderer="colorManagement: true; physicallyCorrectLights: true"
     vr-mode-ui="enabled: false"
@@ -248,53 +352,192 @@
     ></a-entity>
   </a-scene>
 
+  <!-- Start screen with Bilingual Language Selection -->
   <div id="start-overlay">
-    <h1 class="brand">青松<span>PINEASE</span></h1>
-    <p class="lede">对准纪念杯垫正面，旋转查看往期活动。</p>
-    <div class="guides">
-      <div class="guide"><strong>1</strong>对准杯垫图案</div>
-      <div class="guide"><strong>2</strong>旋转切换期号</div>
-    </div>
-    <button id="start-btn" type="button">开始</button>
+    <div class="start-top-bar"></div>
+    <header class="start-header">
+      <span>PINEASE / ARCHIVE</span>
+      <span>2024 — 2026</span>
+    </header>
+
+    <main class="start-core">
+      <img class="start-logo" src="./assets/brand/lockup-full-pine.png" alt="青松 PINEASE" />
+      <span class="pinease-rule"></span>
+      <div class="start-triad">
+        <p class="start-triad-zh">连接文化 · 滋养社区</p>
+        <p class="start-triad-en">Community · Culture · Connection</p>
+      </div>
+
+      <div class="start-steps">
+        <div class="start-step">
+          <span class="start-step-no">01 / SCAN</span>
+          <span class="start-step-zh">对准杯垫正面</span>
+          <span class="start-step-en">Point at the coaster face</span>
+        </div>
+        <div class="start-step">
+          <span class="start-step-no">02 / ROTATE</span>
+          <span class="start-step-zh">旋转翻阅往期</span>
+          <span class="start-step-en">Turn to browse 23 events</span>
+        </div>
+      </div>
+
+      <p class="lang-prompt"><span>选择语言进入</span> / SELECT LANGUAGE</p>
+      <div class="lang-choices">
+        <button id="start-zh" class="btn-pine" type="button">
+          <span class="btn-main-zh">中文体验</span>
+          <span class="btn-sub">ENTER · 中文</span>
+        </button>
+        <button id="start-en" class="btn-pine btn-pine-outline" type="button">
+          <span class="btn-main-en">ENGLISH</span>
+          <span class="btn-sub">ENTER · EN</span>
+        </button>
+      </div>
+    </main>
+
+    <footer class="start-footer">
+      <span>PINEASE / NEW YORK</span>
+      <span>23 EVENTS</span>
+    </footer>
   </div>
 
+  <!-- Minimal top bar during AR -->
+  <header id="ar-hud" class="hidden">
+    <img class="hud-logo" src="./assets/brand/lockup-cjk-latin-cream.png" alt="青松 PINEASE" />
+    <div class="hud-actions">
+      <button id="peek-btn" class="hud-btn" type="button">看实物</button>
+      <button id="lang-toggle" class="hud-btn" type="button">EN</button>
+      <button id="page-refresh-btn" class="hud-btn hud-btn-icon" type="button" title="刷新 / Refresh" aria-label="Refresh">↻</button>
+    </div>
+  </header>
+
+  <!-- Scanning reticle -->
   <div id="scanning-overlay" class="hidden">
-    <div class="scanner"></div>
+    <div class="reticle">
+      <span class="reticle-corner tl"></span>
+      <span class="reticle-corner tr"></span>
+      <span class="reticle-corner bl"></span>
+      <span class="reticle-corner br"></span>
+      <div class="reticle-ring"></div>
+    </div>
+    <div id="reticle-label" class="reticle-label">对准青松杯垫 · 缓慢旋转</div>
   </div>
 
-  <div id="event-panel" class="hidden" aria-live="polite">
-    <div class="event-cover-wrap">
-      <img id="event-cover" alt="" crossorigin="anonymous" decoding="async" />
-    </div>
-    <div class="event-body">
-      <div id="event-number"></div>
-      <h2 id="event-title"></h2>
-      <p id="event-meta"></p>
-      <div class="event-foot">
-        <span id="event-counter"></span>
-        <a id="event-link" href="#" target="_blank" rel="noopener">详情</a>
+  <!-- Editorial Event Folio (hero focus on photo & content) -->
+  <article id="event-panel" class="folio hidden" aria-live="polite">
+    <aside class="folio-rail" aria-hidden="true">
+      <span id="rail-top" class="folio-rail-txt">青松 · 活动档案</span>
+      <span class="folio-rail-tick"></span>
+      <span id="rail-bot" class="folio-rail-txt">旋转切换</span>
+    </aside>
+
+    <div class="folio-main">
+      <div class="folio-photo">
+        <img id="event-cover-a" alt="" decoding="async" />
+        <img id="event-cover-b" class="is-fade" alt="" decoding="async" />
+        <div class="folio-scrim-top"></div>
+        <div class="folio-scrim-bottom"></div>
+        <span id="event-number" class="folio-badge-no">NO. 023</span>
+        <span id="event-date" class="folio-badge-date"></span>
+        <div class="folio-photo-foot">
+          <span class="folio-cat"><i class="folio-cat-tri" aria-hidden="true"></i><span id="event-cat"></span></span>
+          <span id="event-progress" class="folio-progress"></span>
+        </div>
+      </div>
+
+      <!-- Mechanical Rotary Dial synced to physical coaster rotation -->
+      <div id="dial-strip" class="dial-strip">
+        <button id="dial-prev" class="dial-btn" type="button" aria-label="Previous">‹</button>
+        <div class="dial-viewport" aria-hidden="true">
+          <div id="dial-ticks" class="dial-ticks"></div>
+          <span class="dial-pointer"></span>
+          <span id="dial-charge" class="dial-charge"></span>
+        </div>
+        <button id="dial-next" class="dial-btn" type="button" aria-label="Next">›</button>
+      </div>
+
+      <div class="folio-body">
+        <div class="folio-head">
+          <span class="pinease-rule"></span>
+          <h2 id="event-title" class="folio-title"></h2>
+          <p id="event-guests" class="folio-guests"></p>
+        </div>
+        <p id="event-summary" class="folio-summary"></p>
+        <div class="folio-foot">
+          <span id="event-venue" class="folio-venue"></span>
+          <a id="event-link" class="folio-link" href="#" target="_blank" rel="noopener">查看回顾 ↗</a>
+        </div>
       </div>
     </div>
-  </div>
-
-  <button id="page-refresh-btn" type="button" title="刷新" aria-label="刷新">↻</button>
+  </article>
 
   <script>
     (function () {
-      var startBtn = document.getElementById('start-btn');
       var startOverlay = document.getElementById('start-overlay');
+      var arHud = document.getElementById('ar-hud');
       var scanningOverlay = document.getElementById('scanning-overlay');
+      var reticleLabel = document.getElementById('reticle-label');
+      var langToggle = document.getElementById('lang-toggle');
+      var peekBtn = document.getElementById('peek-btn');
+      var panel = document.getElementById('event-panel');
       var target = document.getElementById('target-coaster');
 
-      startBtn.addEventListener('click', function () {
+      try {
+        window.__PINEASE_LANG = localStorage.getItem('pinease_lang') || 'zh';
+      } catch (e) {
+        window.__PINEASE_LANG = 'zh';
+      }
+
+      function applyLangChrome() {
+        var isZh = window.__PINEASE_LANG !== 'en';
+        document.documentElement.lang = isZh ? 'zh-Hans' : 'en';
+        reticleLabel.textContent = isZh ? '对准青松杯垫 · 缓慢旋转' : 'ALIGN COASTER · ROTATE TO BROWSE';
+        reticleLabel.classList.toggle('is-en', !isZh);
+        langToggle.textContent = isZh ? 'EN' : '中文';
+        langToggle.classList.toggle('is-zh', !isZh);
+        peekBtn.textContent = isZh ? '按住看杯垫' : 'HOLD TO PEEK';
+        peekBtn.classList.toggle('is-zh', isZh);
+        if (window.__PINEASE_AR_CTRL) {
+          window.__PINEASE_AR_CTRL.refreshLang();
+        }
+      }
+
+      function enterAR(lang) {
+        window.__PINEASE_LANG = lang;
+        try { localStorage.setItem('pinease_lang', lang); } catch (e) {}
         window.__AR_USER_CLICKED_START = true;
-        startOverlay.style.display = 'none';
+        applyLangChrome();
+        startOverlay.classList.add('hidden');
+        arHud.classList.remove('hidden');
         scanningOverlay.classList.remove('hidden');
+      }
+
+      document.getElementById('start-zh').addEventListener('click', function () { enterAR('zh'); });
+      document.getElementById('start-en').addEventListener('click', function () { enterAR('en'); });
+
+      langToggle.addEventListener('click', function () {
+        window.__PINEASE_LANG = window.__PINEASE_LANG === 'en' ? 'zh' : 'en';
+        try { localStorage.setItem('pinease_lang', window.__PINEASE_LANG); } catch (e) {}
+        applyLangChrome();
       });
 
       document.getElementById('page-refresh-btn').addEventListener('click', function () {
         location.reload();
       });
+
+      document.getElementById('dial-prev').addEventListener('click', function () {
+        if (window.__PINEASE_AR_CTRL) window.__PINEASE_AR_CTRL.step(-1);
+      });
+      document.getElementById('dial-next').addEventListener('click', function () {
+        if (window.__PINEASE_AR_CTRL) window.__PINEASE_AR_CTRL.step(1);
+      });
+
+      function setPeek(on) {
+        if (panel) panel.classList.toggle('is-peek', on);
+      }
+      peekBtn.addEventListener('pointerdown', function () { setPeek(true); });
+      peekBtn.addEventListener('pointerup', function () { setPeek(false); });
+      peekBtn.addEventListener('pointercancel', function () { setPeek(false); });
+      peekBtn.addEventListener('pointerleave', function () { setPeek(false); });
 
       if (target) {
         target.addEventListener('targetFound', function () {
@@ -304,6 +547,8 @@
           scanningOverlay.classList.remove('hidden');
         });
       }
+
+      applyLangChrome();
     })();
   </script>
 </body>

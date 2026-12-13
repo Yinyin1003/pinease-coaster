@@ -1,10 +1,10 @@
 /* global AFRAME, THREE */
 (function () {
-  var START_DELAY_MS = 120;
-  var CALIBRATION_FRAMES = 14;
-  var SWITCH_COOLDOWN_MS = 520;
-  var STEP_DEG = 48;
-  var LOST_HIDE_MS = 480;
+  var START_DELAY_MS = 100;
+  var CALIBRATION_FRAMES = 12;
+  var SWITCH_COOLDOWN_MS = 460;
+  var STEP_DEG = 44;
+  var LOST_HIDE_MS = 1200;
   var REMOTE_FEED =
     typeof window !== 'undefined' && window.PINEASE_EVENTS_URL
       ? window.PINEASE_EVENTS_URL
@@ -45,7 +45,7 @@
     if (!iso) return '';
     var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (!m) return iso;
-    return m[2] + '/' + m[3] + '/' + m[1];
+    return m[1] + '.' + m[2] + '.' + m[3];
   }
 
   function normalizeEvents(payload) {
@@ -56,18 +56,27 @@
         : [];
     return list
       .map(function (e) {
+        var num = Number(e.number) || 0;
         return {
-          id: e.id || String(e.number || '').padStart(3, '0'),
-          number: Number(e.number) || 0,
+          id: e.id || String(num).padStart(3, '0'),
+          number: num,
+          category: e.category || 'EVENT',
+          categoryZh: e.categoryZh || e.category || '活动',
           title: e.title || '',
+          titleZh: e.titleZh || e.title || '',
           date: e.date || '',
           venue: e.venue || '',
+          venueZh: e.venueZh || e.venue || '',
+          guests: e.guests || '',
+          guestsZh: e.guestsZh || e.guests || '',
+          summary: e.summary || '',
+          summaryZh: e.summaryZh || e.summary || '',
           cover: e.cover || '',
           url: e.url || '',
         };
       })
       .filter(function (e) {
-        return e.number > 0 && e.title;
+        return e.number > 0 && (e.title || e.titleZh);
       })
       .sort(function (a, b) {
         return b.number - a.number;
@@ -83,11 +92,14 @@
       .then(normalizeEvents);
   }
 
+  function getLang() {
+    return (typeof window !== 'undefined' && window.__PINEASE_LANG === 'en') ? 'en' : 'zh';
+  }
+
   AFRAME.registerComponent('pinease-coaster', {
     schema: {
       dataUrl: { type: 'string', default: LOCAL_FEED },
       panelId: { type: 'string', default: 'event-panel' },
-      hintId: { type: 'string', default: 'track-hint' },
       stepDeg: { type: 'number', default: STEP_DEG },
     },
 
@@ -103,21 +115,38 @@
       this.spinAngleOffset = null;
       this.lastUnwrappedSpin = null;
       this.accumRad = 0;
+      this.totalVisualRad = 0;
       this.lastSwitchAt = 0;
       this.startTimer = null;
       this._lostDefer = null;
       this.stepRad = (this.data.stepDeg * Math.PI) / 180;
+      this._activeImgSlot = 0;
 
       this.panelRoot = document.getElementById(this.data.panelId);
-      this.hintEl = document.getElementById(this.data.hintId);
       if (this.panelRoot) {
-        this.coverEl = document.getElementById('event-cover');
+        this.imgA = document.getElementById('event-cover-a');
+        this.imgB = document.getElementById('event-cover-b');
         this.numberEl = document.getElementById('event-number');
+        this.dateEl = document.getElementById('event-date');
+        this.catEl = document.getElementById('event-cat');
+        this.progressEl = document.getElementById('event-progress');
+        this.railTopEl = document.getElementById('rail-top');
+        this.railBotEl = document.getElementById('rail-bot');
         this.titleEl = document.getElementById('event-title');
-        this.metaEl = document.getElementById('event-meta');
-        this.counterEl = document.getElementById('event-counter');
+        this.guestsEl = document.getElementById('event-guests');
+        this.summaryEl = document.getElementById('event-summary');
+        this.venueEl = document.getElementById('event-venue');
         this.linkEl = document.getElementById('event-link');
+        this.dialStrip = document.getElementById('dial-strip');
+        this.dialTicks = document.getElementById('dial-ticks');
+        this.dialCharge = document.getElementById('dial-charge');
       }
+
+      var self = this;
+      window.__PINEASE_AR_CTRL = {
+        step: function (dir) { self.step(dir); },
+        refreshLang: function () { self.renderCurrent(false); },
+      };
 
       this.onFound = this.onFound.bind(this);
       this.onLost = this.onLost.bind(this);
@@ -140,11 +169,8 @@
           self.events = events;
           self.loaded = events.length > 0;
           self.currentIndex = 0;
-          if (!self.loaded) {
-            console.warn('[Pinease Coaster] events list empty');
-            return;
-          }
-          self.preloadCovers(0, 4);
+          if (!self.loaded) return;
+          self.preloadAround(0);
           self.renderCurrent(false);
         })
         .catch(function (err) {
@@ -152,11 +178,13 @@
         });
     },
 
-    preloadCovers: function (from, count) {
-      if (!this.events.length) return;
-      var end = Math.min(this.events.length, from + count);
-      for (var i = from; i < end; i++) {
-        var src = this.events[i].cover;
+    preloadAround: function (center) {
+      var n = this.events.length;
+      if (!n) return;
+      var offsets = [-2, -1, 0, 1, 2, 3];
+      for (var i = 0; i < offsets.length; i++) {
+        var idx = ((center + offsets[i]) % n + n) % n;
+        var src = this.events[idx] && this.events[idx].cover;
         if (!src) continue;
         var img = new Image();
         img.decoding = 'async';
@@ -171,6 +199,7 @@
       this.spinAngleOffset = null;
       this.lastUnwrappedSpin = null;
       this.accumRad = 0;
+      this.updateDialVisual();
     },
 
     calibrateSpinMode: function (candidates) {
@@ -205,10 +234,12 @@
 
     hidePanel: function () {
       if (this.panelRoot) this.panelRoot.classList.add('hidden');
+      document.body.classList.remove('is-tracking');
     },
 
     showPanel: function () {
       if (this.panelRoot) this.panelRoot.classList.remove('hidden');
+      document.body.classList.add('is-tracking');
     },
 
     pause: function () {
@@ -255,50 +286,112 @@
       var next = ((idx % n) + n) % n;
       this.currentIndex = next;
       this.renderCurrent(animate !== false);
-      this.preloadCovers(next, 3);
+      this.preloadAround(next);
     },
 
     step: function (dir) {
+      this.totalVisualRad += (dir < 0 ? -1 : 1) * this.stepRad;
+      this.accumRad = 0;
+      this.updateDialVisual();
+      this.pulseDial();
+      if (navigator.vibrate) {
+        try { navigator.vibrate(10); } catch (e) {}
+      }
       this.setIndex(this.currentIndex + (dir < 0 ? -1 : 1), true);
+    },
+
+    pulseDial: function () {
+      if (!this.dialStrip) return;
+      var strip = this.dialStrip;
+      strip.classList.add('is-snap');
+      setTimeout(function () { strip.classList.remove('is-snap'); }, 180);
+    },
+
+    updateDialVisual: function () {
+      if (this.dialTicks) {
+        var px = ((this.totalVisualRad * 54) % 50 + 50) % 50;
+        this.dialTicks.style.transform = 'translateX(' + (-px).toFixed(1) + 'px)';
+      }
+      if (this.dialCharge) {
+        var ratio = Math.max(-1, Math.min(1, this.accumRad / this.stepRad));
+        var pct = Math.abs(ratio) * 50;
+        this.dialCharge.style.width = pct.toFixed(1) + '%';
+        this.dialCharge.style.left = ratio >= 0 ? '50%' : (50 - pct).toFixed(1) + '%';
+        this.dialCharge.style.opacity = pct > 2 ? '1' : '0';
+      }
+    },
+
+    swapCover: function (src, alt) {
+      if (!this.imgA || !this.imgB) return;
+      var cur = this._activeImgSlot === 0 ? this.imgA : this.imgB;
+      var nxt = this._activeImgSlot === 0 ? this.imgB : this.imgA;
+      if (cur.getAttribute('data-src') === src) {
+        cur.alt = alt;
+        return;
+      }
+      var self = this;
+      nxt.onload = function () {
+        nxt.classList.remove('is-fade');
+        cur.classList.add('is-fade');
+        self._activeImgSlot = self._activeImgSlot === 0 ? 1 : 0;
+      };
+      nxt.setAttribute('data-src', src);
+      nxt.alt = alt;
+      nxt.src = src;
     },
 
     renderCurrent: function (animate) {
       if (!this.loaded) return;
       var e = this.events[this.currentIndex];
       if (!e) return;
+      var lang = getLang();
+      var isZh = lang === 'zh';
 
-      if (this.panelRoot && animate) {
-        this.panelRoot.classList.remove('is-swap');
-        void this.panelRoot.offsetWidth;
-        this.panelRoot.classList.add('is-swap');
-      }
-
-      if (this.coverEl) {
-        if (e.cover) {
-          this.coverEl.src = e.cover;
-          this.coverEl.alt = e.title || '';
-          this.coverEl.hidden = false;
-        } else {
-          this.coverEl.removeAttribute('src');
-          this.coverEl.hidden = true;
+      if (this.panelRoot) {
+        this.panelRoot.classList.toggle('is-zh', isZh);
+        if (animate) {
+          this.panelRoot.classList.remove('is-swap');
+          void this.panelRoot.offsetWidth;
+          this.panelRoot.classList.add('is-swap');
         }
       }
-      if (this.numberEl) this.numberEl.textContent = '#' + e.id;
-      if (this.titleEl) this.titleEl.textContent = e.title;
-      if (this.metaEl) {
-        var bits = [formatDate(e.date), e.venue].filter(Boolean);
-        this.metaEl.textContent = bits.join(' · ');
+
+      if (e.cover) {
+        this.swapCover(e.cover, isZh ? e.titleZh : e.title);
       }
-      if (this.counterEl) {
-        this.counterEl.textContent =
-          this.currentIndex + 1 + ' / ' + this.events.length + ' · 旋转杯垫切换';
+
+      if (this.numberEl) this.numberEl.textContent = 'NO. ' + e.id;
+      if (this.dateEl) this.dateEl.textContent = formatDate(e.date);
+      if (this.catEl) this.catEl.textContent = isZh ? e.categoryZh : e.category;
+      if (this.progressEl) {
+        var idxStr = String(this.currentIndex + 1).padStart(2, '0');
+        var totStr = String(this.events.length).padStart(2, '0');
+        this.progressEl.textContent = idxStr + ' / ' + totStr;
+      }
+      if (this.railTopEl) {
+        this.railTopEl.textContent = isZh ? '青松 · 活动档案' : 'PINEASE / ARCHIVE';
+      }
+      if (this.railBotEl) {
+        this.railBotEl.textContent = isZh ? '旋转切换' : 'ROTATE';
+      }
+      if (this.titleEl) this.titleEl.textContent = isZh ? e.titleZh : e.title;
+      if (this.guestsEl) {
+        var g = isZh ? e.guestsZh : e.guests;
+        this.guestsEl.textContent = g;
+        this.guestsEl.hidden = !g;
+      }
+      if (this.summaryEl) {
+        this.summaryEl.textContent = isZh ? e.summaryZh : e.summary;
+      }
+      if (this.venueEl) {
+        this.venueEl.textContent = isZh ? e.venueZh : e.venue;
       }
       if (this.linkEl) {
         if (e.url) {
           this.linkEl.href = e.url;
+          this.linkEl.textContent = isZh ? '查看回顾 ↗' : 'ARCHIVE ↗';
           this.linkEl.hidden = false;
         } else {
-          this.linkEl.removeAttribute('href');
           this.linkEl.hidden = true;
         }
       }
@@ -326,17 +419,21 @@
       this.lastUnwrappedSpin = unwrapAngle(this.lastUnwrappedSpin, rawSpin);
       var delta = this.lastUnwrappedSpin - prev;
       this.accumRad += delta;
+      this.totalVisualRad += delta;
+      this.updateDialVisual();
 
       if (Math.abs(this.accumRad) < this.stepRad) return;
       if (Date.now() - this.lastSwitchAt < SWITCH_COOLDOWN_MS) return;
 
       var dir = this.accumRad > 0 ? 1 : -1;
       this.accumRad -= dir * this.stepRad;
-      // Keep residual small so hysteresis doesn't chain-fire
-      if (Math.abs(this.accumRad) > this.stepRad * 0.5) this.accumRad = 0;
+      if (Math.abs(this.accumRad) > this.stepRad * 0.45) this.accumRad = 0;
       this.lastSwitchAt = Date.now();
-      // Clockwise (positive in most modes) → next (older) event
-      this.step(dir);
+      this.pulseDial();
+      if (navigator.vibrate) {
+        try { navigator.vibrate(10); } catch (e) {}
+      }
+      this.setIndex(this.currentIndex + dir, true);
     },
 
     remove: function () {
