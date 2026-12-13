@@ -246,10 +246,20 @@ html, body {
 /* Photograph — completely clean, zero text overlays, mounted on paper */
 .sheet-plate {
   position: relative;
-  flex: 1.72 1 60%;
-  min-height: 220px;
+  flex: 1 1 auto;
+  aspect-ratio: 1.28 / 1;
+  max-height: 56%;
+  min-height: 195px;
   background: var(--paper-warm);
   overflow: hidden;
+}
+
+.sheet-plate.is-poster {
+  aspect-ratio: auto;
+  max-height: none;
+  flex: 1.65 1 56%;
+  min-height: 225px;
+  background: var(--paper);
 }
 
 .sheet-plate img {
@@ -261,10 +271,6 @@ html, body {
   object-position: center;
   display: block;
   transition: opacity 300ms var(--ease);
-}
-
-.sheet-plate.is-poster {
-  background: var(--paper);
 }
 
 .sheet-plate.is-poster img {
