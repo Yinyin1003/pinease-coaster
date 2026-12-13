@@ -398,17 +398,23 @@
         this.plateEl.classList.toggle('is-poster', Boolean(isPoster));
       }
       if (!this.imgA || !this.imgB) return;
+      var seq = (this._coverSeq || 0) + 1;
+      this._coverSeq = seq;
       var objPos = isPoster ? 'center top' : (pos || '50% 50%');
       var cur = this._activeImgSlot === 0 ? this.imgA : this.imgB;
       var nxt = this._activeImgSlot === 0 ? this.imgB : this.imgA;
+      nxt.onload = null;
       if (cur.getAttribute('data-src') === src) {
         cur.alt = alt;
         cur.style.objectPosition = objPos;
+        cur.classList.remove('is-fade');
+        nxt.classList.add('is-fade');
         return;
       }
       var self = this;
       nxt.style.objectPosition = objPos;
       nxt.onload = function () {
+        if (seq !== self._coverSeq) return;
         nxt.classList.remove('is-fade');
         cur.classList.add('is-fade');
         self._activeImgSlot = self._activeImgSlot === 0 ? 1 : 0;

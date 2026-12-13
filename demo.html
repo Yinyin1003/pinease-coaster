@@ -267,6 +267,7 @@
       var dragging = false;
       var lastPtrAngle = 0;
       var activeSlot = 0;
+      var coverSeq = 0;
 
       var panel = document.getElementById('event-panel');
       var plate = document.getElementById('event-plate');
@@ -305,16 +306,21 @@
 
       function swapCover(src, alt, isPoster, pos) {
         plate.classList.toggle('is-poster', Boolean(isPoster));
+        var seq = ++coverSeq;
         var objPos = isPoster ? 'center top' : (pos || '50% 50%');
         var cur = activeSlot === 0 ? imgA : imgB;
         var nxt = activeSlot === 0 ? imgB : imgA;
+        nxt.onload = null;
         if (cur.getAttribute('data-src') === src) {
           cur.alt = alt;
           cur.style.objectPosition = objPos;
+          cur.classList.remove('is-fade');
+          nxt.classList.add('is-fade');
           return;
         }
         nxt.style.objectPosition = objPos;
         nxt.onload = function () {
+          if (seq !== coverSeq) return;
           nxt.classList.remove('is-fade');
           cur.classList.add('is-fade');
           activeSlot = activeSlot === 0 ? 1 : 0;
