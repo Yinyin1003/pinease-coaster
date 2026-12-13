@@ -20,17 +20,19 @@
       background: var(--pine-deep);
     }
 
-    /* ---- Exhibition Invitation Start Screen (Deep Pine + Oversized Bleed Pine Silhouette) ---- */
+    /* ---- Exhibition Invitation Start Screen (Deep Pine + Cropped Pine Silhouette) ---- */
     #start-overlay {
       position: fixed;
       inset: 0;
-      z-index: 40;
+      width: 100%;
+      height: 100dvh;
+      z-index: 9999;
       background: var(--pine);
       color: var(--paper);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: calc(36px + env(safe-area-inset-top)) 28px calc(26px + env(safe-area-inset-bottom));
+      padding: calc(26px + env(safe-area-inset-top)) 26px calc(22px + env(safe-area-inset-bottom));
       overflow: hidden;
     }
 
@@ -44,14 +46,18 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    /* Signature PINEASE oversized cropped tree silhouette bleeding off bottom-right */
+    /* Signature PINEASE cropped tree silhouette in the middle-right breathing band */
     .poster-tree {
       position: absolute;
-      right: -26%;
-      bottom: 3%;
-      width: min(86vw, 410px);
+      right: -14%;
+      top: 50%;
+      transform: translateY(-48%);
+      width: min(64vw, 270px);
+      max-height: 40dvh;
+      object-fit: contain;
       height: auto;
-      opacity: 0.9;
+      opacity: 0.94;
+      z-index: 1;
       pointer-events: none;
       user-select: none;
     }
@@ -63,50 +69,50 @@
       max-width: 340px;
     }
 
-    /* Tree-free lockup because the tree silhouette owns the poster ground */
+    /* Tree-free lockup because the pine silhouette owns the invitation canvas */
     .invite-wordmark {
-      width: 118px;
+      width: 108px;
       height: auto;
       display: block;
-      margin-bottom: 34px;
+      margin-bottom: 24px;
     }
 
     .invite-poem-zh {
-      margin: 0 0 6px;
+      margin: 0 0 5px;
       font-family: var(--font-serif-zh);
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 500;
       letter-spacing: 0.14em;
-      line-height: 1.5;
+      line-height: 1.45;
       color: var(--paper);
     }
 
     .invite-poem-en {
-      margin: 0 0 26px;
+      margin: 0 0 18px;
       font-family: var(--font-serif-en);
       font-style: italic;
-      font-size: 17px;
-      line-height: 1.45;
+      font-size: 16px;
+      line-height: 1.4;
       color: rgba(239, 236, 229, 0.78);
     }
 
     .invite-whisper {
       margin: 0;
-      max-width: 24ch;
+      max-width: 19ch;
       font-family: var(--font-sans-zh);
-      font-size: 12.5px;
-      line-height: 1.75;
+      font-size: 12px;
+      line-height: 1.7;
       letter-spacing: 0.04em;
-      color: rgba(239, 236, 229, 0.66);
+      color: rgba(239, 236, 229, 0.68);
     }
 
     /* Typographic language choices — editorial index rows, zero boxed cards */
     .invite-langs {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      max-width: 240px;
-      margin-bottom: 24px;
+      gap: 0;
+      max-width: 230px;
+      margin-bottom: 18px;
     }
 
     .lang-entry {
@@ -298,10 +304,10 @@
 
   <!-- Exhibition Invitation Start Screen -->
   <div id="start-overlay">
-    <img class="poster-tree" src="./assets/brand/mark-tree-cream.png" alt="" aria-hidden="true" />
+    <img class="poster-tree" src="./assets/brand/mark-tree-cream-sm.png" alt="" aria-hidden="true" />
 
     <div class="invite-top">
-      <img class="invite-wordmark" src="./assets/brand/lockup-cjk-latin-cream.png" alt="青松 PINEASE" />
+      <img class="invite-wordmark" src="./assets/brand/lockup-cjk-latin-cream-sm.png" alt="青松 PINEASE" />
       <p class="invite-poem-zh">连接文化 · 滋养社区</p>
       <p class="invite-poem-en">Community · Culture · Connection</p>
       <p class="invite-whisper">对准纪念杯垫，缓缓转动，翻阅纽约二十四场音乐与文化相聚。</p>
@@ -324,7 +330,7 @@
 
   <!-- Minimal AR Top Controls -->
   <header id="ar-hud" class="hidden">
-    <img class="hud-mark" src="./assets/brand/lockup-cjk-latin-cream.png" alt="青松 PINEASE" />
+    <img class="hud-mark" src="./assets/brand/lockup-full-cream-sm.png" alt="青松 PINEASE" />
     <div class="hud-right">
       <button id="peek-btn" class="hud-text-btn" type="button">透视实物</button>
       <button id="lang-toggle" class="hud-text-btn" type="button">EN</button>
