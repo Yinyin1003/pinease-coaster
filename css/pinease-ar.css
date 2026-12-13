@@ -1,23 +1,22 @@
-/* PINEASE Commemorative Coaster — Brand Design System Tokens & AR Folio UI */
+/* PINEASE Commemorative Coaster — Gallery Print & Playbill Aesthetic */
 :root {
+  --paper: #EFECE5;
+  --paper-warm: #E7E3DA;
   --pine: #1F3A2E;
-  --pine-dark: #1A3126;
-  --pine-deep: #12241B;
-  --sea-foam: #2FA6A6;
-  --sea-foam-dark: #1F7B7B;
-  --charcoal: #1E1E1C;
-  --charcoal-muted: #5C5B55;
-  --stone: #B7B2A8;
-  --stone-hair: #D2CEC6;
-  --warm-mist: #F2EEE8;
-  --warm-mist-raised: #F7F5F1;
+  --pine-deep: #15281F;
+  --ink: #1A1A18;
+  --ink-soft: #5E5B54;
+  --ink-faint: #969186;
+  --vermilion: #B8332A;
+  --vermilion-deep: #96261F;
+  --hair: rgba(26, 26, 24, 0.13);
 
-  --font-sans: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-sans-cjk: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
-  --font-serif-cjk: "Noto Serif SC", "Songti SC", serif;
+  --font-serif-en: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans-en: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif-zh: "Noto Serif SC", "Songti SC", "STSong", serif;
+  --font-sans-zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
 
-  --ease: cubic-bezier(0.32, 0.08, 0.24, 1);
+  --ease: cubic-bezier(0.28, 0.08, 0.22, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -33,482 +32,366 @@ html, body {
 
 .hidden { display: none !important; }
 
-/* ---- Editorial Folio Card (shared between AR & desktop preview) ---- */
-.folio {
+/* ---- Editorial Print Sheet (shared by AR & gallery preview) ---- */
+.sheet {
+  background: var(--paper);
+  color: var(--ink);
   display: flex;
-  flex-direction: row;
-  background: var(--warm-mist);
-  color: var(--charcoal);
-  border: 1px solid rgba(31, 58, 46, 0.22);
-  border-radius: 0;
+  flex-direction: column;
+  padding: 14px 16px 15px;
+  box-shadow: 0 24px 60px rgba(15, 22, 18, 0.32);
+  transition: opacity 240ms var(--ease);
+  position: relative;
   overflow: hidden;
-  transition: opacity 220ms var(--ease), transform 260ms var(--ease);
 }
 
-.folio.is-peek {
-  opacity: 0.14;
+/* Subtle cotton paper grain via SVG noise */
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.032;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.sheet > * { position: relative; z-index: 1; }
+
+.sheet.is-peek {
+  opacity: 0.1;
   pointer-events: none;
 }
 
-/* Signature PINEASE rotated vertical rail */
-.folio-rail {
-  width: 26px;
-  flex: 0 0 26px;
-  background: var(--pine);
-  color: rgba(242, 238, 232, 0.86);
+/* Top catalogue header — quiet book-page folio numbers, no boxes */
+.sheet-top {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  padding: 12px 0;
-  user-select: none;
+  gap: 12px;
+  padding-bottom: 10px;
 }
 
-.folio-rail-txt {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-family: var(--font-sans);
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.is-zh .folio-rail-txt {
-  font-family: var(--font-sans-cjk);
-  transform: none;
-  letter-spacing: 0.22em;
+.sheet-issue {
+  font-family: var(--font-sans-en);
   font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: var(--pine);
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.folio-rail-tick {
-  width: 1px;
-  height: 18px;
-  background: rgba(242, 238, 232, 0.42);
+.sheet-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--vermilion);
+  font-family: var(--font-sans-zh);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
 }
 
-.folio-main {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
+.sheet-live::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--vermilion);
 }
 
-/* ---- Photography Hero (primary visual anchor) ---- */
-.folio-photo {
+.sheet:not(.is-zh) .sheet-live {
+  font-family: var(--font-sans-en);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.sheet-date {
+  font-family: var(--font-serif-en);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+/* Photograph — completely clean, zero text overlays, mounted on paper */
+.sheet-plate {
   position: relative;
-  flex: 1.35 1 56%;
-  min-height: 190px;
-  background: var(--charcoal);
+  flex: 1.55 1 60%;
+  min-height: 210px;
+  background: var(--paper-warm);
   overflow: hidden;
 }
 
-.folio-photo img {
+.sheet-plate img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
-  transition: opacity 260ms var(--ease), transform 320ms var(--ease);
+  transition: opacity 300ms var(--ease);
 }
 
-.folio-photo img.is-fade {
+.sheet-plate.is-poster {
+  background: var(--paper);
+}
+
+.sheet-plate.is-poster img {
+  object-fit: contain;
+  object-position: center top;
+}
+
+.sheet-plate img.is-fade {
   opacity: 0;
 }
 
-.folio-scrim-top {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 64px;
-  background: linear-gradient(to bottom, rgba(30, 30, 28, 0.56), transparent);
-  pointer-events: none;
-}
-
-.folio-scrim-bottom {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 76px;
-  background: linear-gradient(to top, rgba(30, 30, 28, 0.72), transparent);
-  pointer-events: none;
-}
-
-.folio-badge-no {
-  position: absolute;
-  top: 0;
-  left: 0;
-  background: var(--pine);
-  color: var(--warm-mist);
-  padding: 7px 11px 6px;
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  line-height: 1;
-}
-
-.folio-badge-date {
-  position: absolute;
-  top: 9px;
-  right: 11px;
-  color: var(--warm-mist);
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  line-height: 1;
-}
-
-.folio-photo-foot {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--warm-mist);
-  pointer-events: none;
-}
-
-.folio-cat {
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.is-zh .folio-cat {
-  font-family: var(--font-sans-cjk);
-  letter-spacing: 0.14em;
-  font-size: 11px;
-}
-
-.folio-cat-tri {
-  width: 0;
-  height: 0;
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-bottom: 7px solid var(--sea-foam);
-  flex: 0 0 auto;
-}
-
-.folio-progress {
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  opacity: 0.9;
-}
-
-/* ---- Interactive Mechanical Rotary Dial Strip ---- */
-.dial-strip {
+/* Hairline stylus track — subtle physical feedback as the coaster turns */
+.sheet-track {
   position: relative;
-  height: 32px;
-  flex: 0 0 32px;
-  background: var(--pine);
-  border-top: 1px solid rgba(242, 238, 232, 0.14);
-  border-bottom: 1px solid rgba(30, 30, 28, 0.16);
+  height: 18px;
+  flex: 0 0 18px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 4px;
-  user-select: none;
 }
 
-.dial-btn {
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  border: 0;
-  background: transparent;
-  color: rgba(242, 238, 232, 0.85);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
-  transition: color 140ms var(--ease), transform 100ms var(--ease);
-}
-
-.dial-btn:active {
-  color: var(--sea-foam);
-  transform: translateY(1px);
-}
-
-.dial-viewport {
+.sheet-track-line {
+  width: 100%;
+  height: 1px;
+  background: var(--hair);
   position: relative;
-  flex: 1 1 auto;
-  height: 100%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
-.dial-ticks {
-  position: absolute;
-  left: -120px;
-  right: -120px;
-  top: 7px;
-  bottom: 7px;
-  background-image:
-    repeating-linear-gradient(
-      to right,
-      rgba(242, 238, 232, 0.55) 0 1px,
-      transparent 1px 10px
-    ),
-    repeating-linear-gradient(
-      to right,
-      rgba(242, 238, 232, 0.92) 0 1.5px,
-      transparent 1.5px 50px
-    );
-  background-size: 10px 55%, 50px 100%;
-  background-position: 0 center, 0 center;
-  background-repeat: repeat-x;
-  will-change: transform;
-  opacity: 0.75;
-}
-
-/* Signature PINEASE triangle pointer */
-.dial-pointer {
+.sheet-track-fill {
   position: absolute;
   top: 0;
   left: 50%;
-  transform: translateX(-50%);
+  height: 1px;
   width: 0;
-  height: 0;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-top: 7px solid var(--sea-foam);
-  z-index: 2;
-}
-
-/* Charge bar expanding from center as coaster rotates toward step threshold */
-.dial-charge {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  height: 2px;
-  width: 0;
-  background: var(--sea-foam);
+  background: var(--pine);
   transition: opacity 160ms var(--ease);
 }
 
-.dial-strip.is-snap .dial-pointer {
-  border-top-color: var(--warm-mist);
+.is-upcoming .sheet-track-fill {
+  background: var(--vermilion);
 }
 
-/* ---- Warm Mist Editorial Content Area ---- */
-.folio-body {
-  flex: 1 1 44%;
-  padding: 14px 16px 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-  background: var(--warm-mist);
-  position: relative;
+.sheet-stylus {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pine);
+  transform: translate(-50%, -50%);
+  will-change: left;
+  transition: transform 160ms var(--ease), background-color 180ms var(--ease);
 }
 
-.folio-head {
+.is-upcoming .sheet-stylus {
+  background: var(--vermilion);
+}
+
+.sheet-track.is-snap .sheet-stylus {
+  transform: translate(-50%, -50%) scale(1.65);
+}
+
+/* Editorial typography well */
+.sheet-copy {
+  flex: 0.9 0 auto;
+  padding-top: 4px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.pinease-rule {
-  display: block;
-  width: 34px;
-  height: 2px;
-  background: var(--pine);
-  margin: 0 0 2px;
-}
-
-.folio-title {
+.sheet-title {
   margin: 0;
-  color: var(--charcoal);
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: clamp(1rem, 4.3vw, 1.18rem);
-  line-height: 1.18;
-  letter-spacing: -0.015em;
+  color: var(--ink);
+  font-family: var(--font-serif-en);
+  font-weight: 500;
+  font-size: clamp(1.18rem, 4.8vw, 1.38rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.is-zh .folio-title {
-  font-family: var(--font-sans-cjk);
+.is-zh .sheet-title {
+  font-family: var(--font-serif-zh);
   font-weight: 600;
-  letter-spacing: 0.01em;
+  font-size: clamp(1.12rem, 4.6vw, 1.3rem);
   line-height: 1.32;
+  letter-spacing: 0.02em;
 }
 
-.folio-guests {
+.sheet-byline {
   margin: 0;
-  color: var(--pine);
-  font-family: var(--font-serif);
+  font-family: var(--font-serif-en);
   font-style: italic;
-  font-size: 0.9rem;
-  line-height: 1.3;
+  font-size: 0.88rem;
+  color: var(--pine);
+  line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.is-zh .folio-guests {
-  font-family: var(--font-serif-cjk);
+.is-zh .sheet-byline {
+  font-family: var(--font-sans-zh);
   font-style: normal;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   letter-spacing: 0.03em;
 }
 
-.folio-summary {
-  margin: 0;
-  color: var(--charcoal-muted);
-  font-family: var(--font-sans);
+.sheet-note {
+  margin: 2px 0 0;
+  font-family: var(--font-sans-en);
   font-size: 0.8rem;
-  line-height: 1.5;
+  line-height: 1.52;
+  color: var(--ink-soft);
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.is-zh .folio-summary {
-  font-family: var(--font-sans-cjk);
-  font-size: 0.82rem;
-  line-height: 1.58;
+.is-zh .sheet-note {
+  font-family: var(--font-sans-zh);
+  font-size: 0.8rem;
+  line-height: 1.6;
 }
 
-.folio-foot {
-  border-top: 1px solid var(--stone-hair);
-  padding-top: 9px;
+.sheet-venue {
+  margin: 2px 0 0;
+  font-family: var(--font-sans-en);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.is-zh .sheet-venue {
+  font-family: var(--font-sans-zh);
+  letter-spacing: 0.03em;
+  font-size: 11px;
+}
+
+/* Colophon / Actions at bottom of print sheet */
+.sheet-foot {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hair);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 
-.folio-venue {
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--charcoal-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
+.sheet-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-faint);
+  font-family: var(--font-serif-en);
+  font-size: 12px;
+  user-select: none;
 }
 
-.is-zh .folio-venue {
-  font-family: var(--font-sans-cjk);
-  text-transform: none;
-  letter-spacing: 0.04em;
-  font-size: 11px;
+.sheet-nav-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 4px 6px;
+  font-family: var(--font-serif-en);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 140ms var(--ease);
 }
 
-.folio-link {
-  flex: 0 0 auto;
+.sheet-nav-btn:hover,
+.sheet-nav-btn:active { color: var(--ink); }
+
+.sheet-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sheet-link {
   color: var(--pine);
   text-decoration: none;
-  border-bottom: 1px solid var(--pine);
+  border-bottom: 1px solid rgba(31, 58, 46, 0.35);
   padding-bottom: 1px;
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--font-serif-en);
+  font-style: italic;
+  font-size: 13px;
   transition: color 140ms var(--ease), border-color 140ms var(--ease);
 }
 
-.is-zh .folio-link {
-  font-family: var(--font-sans-cjk);
-  letter-spacing: 0.1em;
-  font-size: 11px;
-}
-
-.folio-link:hover {
-  color: var(--sea-foam-dark);
-  border-color: var(--sea-foam-dark);
-}
-
-/* Subtle content swap transition — calm 220ms house curve, no bounce */
-.folio.is-swap .folio-head,
-.folio.is-swap .folio-summary,
-.folio.is-swap .folio-foot {
-  animation: folioIn 240ms var(--ease);
-}
-
-@keyframes folioIn {
-  from { opacity: 0; transform: translateY(5px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* ---- Buttons (PINEASE radius-0 geometry) ---- */
-.btn-pine {
-  appearance: none;
-  border: 1.5px solid var(--pine);
-  border-radius: 0;
-  background: var(--pine);
-  color: var(--warm-mist);
-  padding: 13px 18px;
-  font-family: var(--font-sans);
+.is-zh .sheet-link {
+  font-family: var(--font-sans-zh);
+  font-style: normal;
   font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  cursor: pointer;
+  letter-spacing: 0.06em;
+}
+
+.sheet-link:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.sheet-link-muted {
+  color: var(--ink-soft);
+  border-bottom-color: rgba(94, 91, 84, 0.32);
+}
+
+/* Ticket CTA for upcoming concert — warm vermilion seal echoing the poster */
+.sheet-ticket {
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  -webkit-tap-highlight-color: transparent;
-  transition: background 140ms var(--ease), color 140ms var(--ease), transform 100ms var(--ease);
-}
-
-.btn-pine:hover { background: var(--pine-dark); }
-.btn-pine:active { transform: translateY(1px); background: var(--pine-deep); }
-
-.btn-pine-outline {
-  background: transparent;
-  color: var(--pine);
-}
-.btn-pine-outline:hover { background: rgba(31, 58, 46, 0.06); }
-.btn-pine-outline:active { transform: translateY(1px); background: rgba(31, 58, 46, 0.12); }
-
-.btn-pine .btn-main-zh {
-  font-family: var(--font-sans-cjk);
-  font-size: 15px;
+  gap: 6px;
+  background: var(--vermilion);
+  color: var(--paper);
+  text-decoration: none;
+  padding: 7px 13px;
+  font-family: var(--font-sans-en);
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background 150ms var(--ease), transform 100ms var(--ease);
+}
+
+.is-zh .sheet-ticket {
+  font-family: var(--font-sans-zh);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: none;
 }
 
-.btn-pine .btn-main-en {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+.sheet-ticket:hover { background: var(--vermilion-deep); }
+.sheet-ticket:active { transform: translateY(1px); }
+
+/* Calm editorial fade when switching events */
+.sheet.is-swap .sheet-copy,
+.sheet.is-swap .sheet-top {
+  animation: pageTurn 260ms var(--ease);
 }
 
-.btn-pine .btn-sub {
-  font-size: 9px;
-  letter-spacing: 0.22em;
-  opacity: 0.72;
-  text-transform: uppercase;
+@keyframes pageTurn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
 }

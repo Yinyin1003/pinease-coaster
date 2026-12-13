@@ -3,146 +3,97 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>青松 PINEASE · 纪念杯垫预览</title>
+  <title>青松 PINEASE · 纪念杯垫画册预览</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Newsreader:ital,opsz,wght@1,6..72,400&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/pinease-ar.css?v=3" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/pinease-ar.css?v=4" />
   <style>
     body {
       min-height: 100vh;
-      background-color: var(--warm-mist);
-      background-image: url("./assets/brand/triangle-pattern.png");
-      background-size: 200px auto;
-      color: var(--charcoal);
+      background: #E4E0D6;
+      color: var(--ink);
       display: flex;
       flex-direction: column;
     }
 
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: rgba(242, 238, 232, 0.86);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .shell {
-      position: relative;
-      z-index: 1;
+    .gallery-shell {
       width: min(1040px, 100%);
       margin: 0 auto;
-      padding: 20px 24px 36px;
+      padding: 24px 28px 34px;
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       gap: 24px;
     }
 
-    .topbar {
+    .gallery-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      border-bottom: 1px solid var(--stone-hair);
-      padding-bottom: 14px;
     }
 
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .topbar-logo {
-      height: 30px;
+    .gallery-logo {
+      height: 26px;
       width: auto;
       display: block;
     }
 
-    .topbar-tag {
-      font-family: var(--font-sans);
-      font-size: 10px;
-      font-weight: 500;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--pine);
-      border-left: 1px solid var(--stone-hair);
-      padding-left: 14px;
-    }
-
-    .topbar-right {
+    .gallery-nav {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 20px;
+      font-family: var(--font-serif-en);
+      font-size: 14px;
     }
 
-    .lang-seg {
-      display: inline-flex;
-      border: 1px solid var(--pine);
-    }
-
-    .lang-seg button {
+    .text-toggle {
       appearance: none;
       border: 0;
       background: transparent;
-      color: var(--pine);
-      padding: 7px 12px;
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
+      color: var(--ink-faint);
+      padding: 2px 0;
+      font: inherit;
       cursor: pointer;
     }
 
-    .lang-seg button.active {
-      background: var(--pine);
-      color: var(--warm-mist);
+    .text-toggle.active {
+      color: var(--ink);
+      border-bottom: 1px solid var(--ink);
     }
 
-    .ar-link {
+    .gallery-ar-link {
       color: var(--pine);
       text-decoration: none;
-      border: 1px solid var(--stone);
-      padding: 7px 12px;
-      font-family: var(--font-sans);
-      font-size: 10px;
-      font-weight: 500;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
+      border-bottom: 1px solid rgba(31, 58, 46, 0.35);
+      padding-bottom: 1px;
+      font-style: italic;
     }
-    .ar-link:hover { border-color: var(--pine); }
 
-    /* ---- Main Stage: Coaster dial + AR Folio preview ---- */
-    .stage {
-      flex: 1 1 auto;
+    .gallery-table {
       display: grid;
-      grid-template-columns: minmax(260px, 360px) minmax(320px, 430px);
-      gap: 44px;
+      grid-template-columns: minmax(250px, 340px) minmax(320px, 430px);
+      gap: 56px;
       align-items: center;
       justify-content: center;
     }
 
     @media (max-width: 820px) {
-      .stage { grid-template-columns: 1fr; gap: 24px; justify-items: center; }
-      .topbar-tag { display: none; }
+      .gallery-table { grid-template-columns: 1fr; gap: 28px; justify-items: center; }
     }
 
-    .coaster-col {
+    .coaster-spot {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 20px;
     }
 
     .coaster-frame {
-      position: relative;
-      width: min(300px, 76vw);
+      width: min(296px, 74vw);
       aspect-ratio: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       cursor: grab;
       user-select: none;
       touch-action: none;
@@ -150,21 +101,13 @@
 
     .coaster-frame:active { cursor: grabbing; }
 
-    .coaster-ring-deco {
-      position: absolute;
-      inset: -12px;
-      border-radius: 50%;
-      border: 1px dashed var(--stone);
-      pointer-events: none;
-    }
-
     .coaster-disc {
       width: 100%;
       height: 100%;
       border-radius: 50%;
       overflow: hidden;
       will-change: transform;
-      box-shadow: 0 18px 36px rgba(30, 30, 28, 0.14);
+      box-shadow: 0 22px 44px rgba(26, 26, 24, 0.16);
     }
 
     .coaster-disc img {
@@ -174,136 +117,123 @@
       pointer-events: none;
     }
 
-    .coaster-caption {
-      text-align: center;
-      font-family: var(--font-sans-cjk);
-      font-size: 12px;
-      color: var(--charcoal-muted);
+    .coaster-whisper {
+      margin: 0;
+      font-family: var(--font-serif-zh);
+      font-size: 13px;
       letter-spacing: 0.06em;
+      color: var(--ink-soft);
+      text-align: center;
     }
 
-    .coaster-controls {
-      display: flex;
-      gap: 8px;
+    .coaster-whisper.is-en {
+      font-family: var(--font-serif-en);
+      font-style: italic;
+      font-size: 15px;
+      letter-spacing: 0.01em;
     }
 
-    .ctrl-btn {
+    .coaster-pause {
       appearance: none;
-      border: 1px solid var(--pine);
-      border-radius: 0;
+      border: 0;
       background: transparent;
-      color: var(--pine);
-      padding: 8px 14px;
-      font-family: var(--font-sans-cjk);
-      font-size: 12px;
-      letter-spacing: 0.08em;
+      color: var(--ink-faint);
+      font-family: var(--font-sans-zh);
+      font-size: 11px;
+      letter-spacing: 0.1em;
       cursor: pointer;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 1px;
     }
 
-    .ctrl-btn:hover { background: rgba(31, 58, 46, 0.07); }
+    .coaster-pause:hover {
+      color: var(--ink);
+      border-bottom-color: var(--ink-faint);
+    }
 
-    .folio-preview {
+    .sheet-preview {
       width: min(420px, 100%);
-      height: min(620px, 78vh);
-      min-height: 510px;
-      box-shadow: 0 18px 42px rgba(30, 30, 28, 0.12);
+      height: min(640px, 80vh);
+      min-height: 520px;
     }
 
-    .foot-bar {
-      border-top: 1px solid var(--stone-hair);
-      padding-top: 12px;
+    .gallery-foot {
       display: flex;
       justify-content: space-between;
-      font-family: var(--font-sans);
-      font-size: 10px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--charcoal-muted);
+      font-family: var(--font-serif-en);
+      font-style: italic;
+      font-size: 12.5px;
+      color: var(--ink-faint);
     }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar">
-      <div class="topbar-left">
-        <img class="topbar-logo" src="./assets/brand/lockup-full-pine.png" alt="青松 PINEASE" />
-        <span class="topbar-tag">COMMEMORATIVE COASTER · PREVIEW</span>
-      </div>
-      <div class="topbar-right">
-        <div class="lang-seg" role="group" aria-label="Language">
-          <button id="btn-zh" type="button" class="active">中文</button>
-          <button id="btn-en" type="button">EN</button>
-        </div>
-        <a class="ar-link" href="./">AR CAMERA ↗</a>
-      </div>
+  <div class="gallery-shell">
+    <header class="gallery-head">
+      <img class="gallery-logo" src="./assets/brand/lockup-full-pine.png" alt="青松 PINEASE" />
+      <nav class="gallery-nav">
+        <button id="btn-zh" class="text-toggle active" type="button">中文</button>
+        <button id="btn-en" class="text-toggle" type="button">English</button>
+        <a class="gallery-ar-link" href="./">AR Camera →</a>
+      </nav>
     </header>
 
-    <main class="stage">
-      <section class="coaster-col">
+    <main class="gallery-table">
+      <section class="coaster-spot">
         <div class="coaster-frame" id="coaster-frame" title="拖动旋转杯垫">
-          <span class="coaster-ring-deco"></span>
           <div class="coaster-disc" id="coaster-disc">
             <img src="./assets/coaster-marker.png" alt="青松纪念杯垫" draggable="false" />
           </div>
         </div>
-        <div class="coaster-caption" id="coaster-caption">按住拖动或滚轮旋转杯垫 · 每转 44° 切换一场活动</div>
-        <div class="coaster-controls">
-          <button class="ctrl-btn" type="button" id="prev-btn">‹ 上一场</button>
-          <button class="ctrl-btn" type="button" id="pause-btn">暂停自动旋转</button>
-          <button class="ctrl-btn" type="button" id="next-btn">下一场 ›</button>
-        </div>
+        <p id="coaster-whisper" class="coaster-whisper">转动杯垫，翻阅青松的二十四场纽约相聚</p>
+        <button id="pause-btn" class="coaster-pause" type="button">暂停缓缓旋转</button>
       </section>
 
-      <article id="event-panel" class="folio folio-preview is-zh" aria-live="polite">
-        <aside class="folio-rail" aria-hidden="true">
-          <span id="rail-top" class="folio-rail-txt">青松 · 活动档案</span>
-          <span class="folio-rail-tick"></span>
-          <span id="rail-bot" class="folio-rail-txt">旋转切换</span>
-        </aside>
+      <article id="event-panel" class="sheet sheet-preview is-zh" aria-live="polite">
+        <header class="sheet-top">
+          <span class="sheet-issue">
+            <span id="event-number">PINEASE024</span>
+            <span id="event-live" class="sheet-live" hidden>正在售票</span>
+          </span>
+          <span id="event-date" class="sheet-date"></span>
+        </header>
 
-        <div class="folio-main">
-          <div class="folio-photo">
-            <img id="event-cover-a" alt="" decoding="async" />
-            <img id="event-cover-b" class="is-fade" alt="" decoding="async" />
-            <div class="folio-scrim-top"></div>
-            <div class="folio-scrim-bottom"></div>
-            <span id="event-number" class="folio-badge-no">NO. 023</span>
-            <span id="event-date" class="folio-badge-date"></span>
-            <div class="folio-photo-foot">
-              <span class="folio-cat"><i class="folio-cat-tri" aria-hidden="true"></i><span id="event-cat"></span></span>
-              <span id="event-progress" class="folio-progress"></span>
-            </div>
-          </div>
+        <div id="event-plate" class="sheet-plate">
+          <img id="event-cover-a" alt="" decoding="async" />
+          <img id="event-cover-b" class="is-fade" alt="" decoding="async" />
+        </div>
 
-          <div id="dial-strip" class="dial-strip">
-            <button id="dial-prev" class="dial-btn" type="button" aria-label="Previous">‹</button>
-            <div class="dial-viewport" aria-hidden="true">
-              <div id="dial-ticks" class="dial-ticks"></div>
-              <span class="dial-pointer"></span>
-              <span id="dial-charge" class="dial-charge"></span>
-            </div>
-            <button id="dial-next" class="dial-btn" type="button" aria-label="Next">›</button>
-          </div>
-
-          <div class="folio-body">
-            <div class="folio-head">
-              <span class="pinease-rule"></span>
-              <h2 id="event-title" class="folio-title"></h2>
-              <p id="event-guests" class="folio-guests"></p>
-            </div>
-            <p id="event-summary" class="folio-summary"></p>
-            <div class="folio-foot">
-              <span id="event-venue" class="folio-venue"></span>
-              <a id="event-link" class="folio-link" href="#" target="_blank" rel="noopener">查看回顾 ↗</a>
-            </div>
+        <div id="sheet-track" class="sheet-track" aria-hidden="true">
+          <div class="sheet-track-line">
+            <span id="sheet-track-fill" class="sheet-track-fill"></span>
+            <span id="sheet-stylus" class="sheet-stylus"></span>
           </div>
         </div>
+
+        <div class="sheet-copy">
+          <h2 id="event-title" class="sheet-title"></h2>
+          <p id="event-byline" class="sheet-byline"></p>
+          <p id="event-note" class="sheet-note"></p>
+          <p id="event-venue" class="sheet-venue"></p>
+        </div>
+
+        <footer class="sheet-foot">
+          <div class="sheet-pager">
+            <button id="nav-prev" class="sheet-nav-btn" type="button" aria-label="Previous">←</button>
+            <span id="event-progress">01 / 24</span>
+            <button id="nav-next" class="sheet-nav-btn" type="button" aria-label="Next">→</button>
+          </div>
+          <div class="sheet-actions">
+            <a id="event-link" class="sheet-link" href="#" target="_blank" rel="noopener">阅读回顾 →</a>
+            <a id="event-ticket" class="sheet-ticket" href="#" target="_blank" rel="noopener" hidden>购票 →</a>
+          </div>
+        </footer>
       </article>
     </main>
 
-    <footer class="foot-bar">
-      <span>PINEASE / COMMUNITY · CULTURE · CONNECTION</span>
-      <span>23 ARCHIVED EVENTS</span>
+    <footer class="gallery-foot">
+      <span>Community · Culture · Connection</span>
+      <span>Pinease, New York</span>
     </footer>
   </div>
 
@@ -321,31 +251,35 @@
       var activeSlot = 0;
 
       var panel = document.getElementById('event-panel');
+      var plate = document.getElementById('event-plate');
       var disc = document.getElementById('coaster-disc');
       var frame = document.getElementById('coaster-frame');
       var imgA = document.getElementById('event-cover-a');
       var imgB = document.getElementById('event-cover-b');
-      var dialTicks = document.getElementById('dial-ticks');
-      var dialCharge = document.getElementById('dial-charge');
-      var dialStrip = document.getElementById('dial-strip');
+      var track = document.getElementById('sheet-track');
+      var stylus = document.getElementById('sheet-stylus');
+      var fill = document.getElementById('sheet-track-fill');
 
-      function formatDate(iso) {
+      function formatDate(iso, isZh) {
         var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
-        return m ? m[1] + '.' + m[2] + '.' + m[3] : iso || '';
+        if (!m) return iso || '';
+        if (isZh) return m[1] + ' · ' + m[2] + '/' + m[3];
+        var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        return months[Math.max(0, Math.min(11, parseInt(m[2], 10) - 1))] + ' ' + parseInt(m[3], 10) + ', ' + m[1];
       }
 
-      function updateDial() {
+      function updateStylus() {
         disc.style.transform = 'rotate(' + angleDeg.toFixed(2) + 'deg)';
-        var px = ((angleDeg * 1.1) % 50 + 50) % 50;
-        dialTicks.style.transform = 'translateX(' + (-px).toFixed(1) + 'px)';
         var ratio = Math.max(-1, Math.min(1, accumDeg / STEP_DEG));
-        var pct = Math.abs(ratio) * 50;
-        dialCharge.style.width = pct.toFixed(1) + '%';
-        dialCharge.style.left = ratio >= 0 ? '50%' : (50 - pct).toFixed(1) + '%';
-        dialCharge.style.opacity = pct > 2 ? '1' : '0';
+        stylus.style.left = (50 + ratio * 46).toFixed(1) + '%';
+        var w = Math.abs(ratio) * 46;
+        fill.style.width = w.toFixed(1) + '%';
+        fill.style.left = ratio >= 0 ? '50%' : (50 - w).toFixed(1) + '%';
+        fill.style.opacity = w > 1 ? '1' : '0';
       }
 
-      function swapCover(src, alt) {
+      function swapCover(src, alt, isPoster) {
+        plate.classList.toggle('is-poster', Boolean(isPoster));
         var cur = activeSlot === 0 ? imgA : imgB;
         var nxt = activeSlot === 0 ? imgB : imgA;
         if (cur.getAttribute('data-src') === src) { cur.alt = alt; return; }
@@ -364,47 +298,72 @@
         if (!e) return;
         var isZh = lang === 'zh';
         panel.classList.toggle('is-zh', isZh);
+        panel.classList.toggle('is-upcoming', Boolean(e.upcoming || e.ticketUrl));
         if (animate) {
           panel.classList.remove('is-swap');
           void panel.offsetWidth;
           panel.classList.add('is-swap');
         }
+
         var titleTxt = isZh ? (e.titleZh || e.title || '') : (e.title || e.titleZh || '');
-        swapCover(e.cover, titleTxt);
-        document.getElementById('event-number').textContent = 'NO. ' + e.id;
-        document.getElementById('event-date').textContent = formatDate(e.date);
-        document.getElementById('event-cat').textContent = isZh ? (e.categoryZh || e.category || '活动') : (e.category || 'EVENT');
-        document.getElementById('event-progress').textContent =
-          String(idx + 1).padStart(2, '0') + ' / ' + String(events.length).padStart(2, '0');
-        document.getElementById('rail-top').textContent = isZh ? '青松 · 活动档案' : 'PINEASE / ARCHIVE';
-        document.getElementById('rail-bot').textContent = isZh ? '旋转切换' : 'ROTATE';
+        swapCover(e.cover, titleTxt, e.coverFit === 'poster');
+
+        document.getElementById('event-number').textContent = 'PINEASE' + e.id;
+        var liveEl = document.getElementById('event-live');
+        if (e.upcoming || e.ticketUrl) {
+          liveEl.textContent = isZh ? '正在售票' : 'On Sale';
+          liveEl.hidden = false;
+        } else {
+          liveEl.hidden = true;
+        }
+
+        var dt = formatDate(e.date, isZh);
+        var tm = isZh ? (e.timeZh || '') : (e.time || '');
+        document.getElementById('event-date').textContent = tm ? dt + ' · ' + tm : dt;
+
         document.getElementById('event-title').textContent = titleTxt;
         var g = isZh ? (e.guestsZh || e.guests || '') : (e.guests || e.guestsZh || '');
-        var gEl = document.getElementById('event-guests');
-        gEl.textContent = g;
-        gEl.hidden = !g;
-        document.getElementById('event-summary').textContent = isZh ? (e.summaryZh || e.summary || '') : (e.summary || e.summaryZh || '');
+        var byEl = document.getElementById('event-byline');
+        byEl.textContent = g;
+        byEl.hidden = !g;
+        document.getElementById('event-note').textContent = isZh ? (e.summaryZh || e.summary || '') : (e.summary || e.summaryZh || '');
         document.getElementById('event-venue').textContent = isZh ? (e.venueZh || e.venue || '') : (e.venue || e.venueZh || '');
-        var link = document.getElementById('event-link');
-        link.href = e.url || '#';
-        link.textContent = isZh ? '查看回顾 ↗' : 'ARCHIVE ↗';
-        link.hidden = !e.url;
+        document.getElementById('event-progress').textContent =
+          String(idx + 1).padStart(2, '0') + ' / ' + String(events.length).padStart(2, '0');
 
-        document.getElementById('coaster-caption').textContent = isZh
-          ? '按住拖动或滚轮旋转杯垫 · 每转 44° 切换一场活动'
-          : 'Drag or scroll to turn coaster · Switches every 44°';
-        document.getElementById('prev-btn').textContent = isZh ? '‹ 上一场' : '‹ PREV';
-        document.getElementById('next-btn').textContent = isZh ? '下一场 ›' : 'NEXT ›';
+        var ticket = document.getElementById('event-ticket');
+        if (e.ticketUrl) {
+          ticket.href = e.ticketUrl;
+          var p = isZh ? (e.priceZh || '$12 起') : (e.price || '$12+');
+          ticket.textContent = isZh ? '购票 · ' + p + ' →' : 'Tickets · ' + p + ' →';
+          ticket.hidden = false;
+        } else {
+          ticket.hidden = true;
+        }
+
+        var link = document.getElementById('event-link');
+        if (e.url) {
+          link.href = e.url;
+          link.classList.toggle('sheet-link-muted', Boolean(e.ticketUrl));
+          link.textContent = e.ticketUrl ? (isZh ? '推文' : 'Details') : (isZh ? '阅读回顾 →' : 'Archive →');
+          link.hidden = false;
+        } else {
+          link.hidden = true;
+        }
+
+        var wh = document.getElementById('coaster-whisper');
+        wh.textContent = isZh ? '拖动或轻转杯垫，翻阅二十四场纽约相聚' : 'Turn the coaster gently to browse 24 gatherings in New York';
+        wh.classList.toggle('is-en', !isZh);
         document.getElementById('pause-btn').textContent = paused
-          ? (isZh ? '继续旋转' : 'RESUME')
-          : (isZh ? '暂停自动旋转' : 'PAUSE SPIN');
+          ? (isZh ? '继续缓缓旋转' : 'Resume slow turn')
+          : (isZh ? '暂停缓缓旋转' : 'Pause slow turn');
       }
 
       function step(dir) {
         if (!events.length) return;
         idx = (idx + dir + events.length) % events.length;
-        dialStrip.classList.add('is-snap');
-        setTimeout(function () { dialStrip.classList.remove('is-snap'); }, 180);
+        track.classList.add('is-snap');
+        setTimeout(function () { track.classList.remove('is-snap'); }, 200);
         render(true);
       }
 
@@ -416,26 +375,22 @@
           accumDeg -= dir * STEP_DEG;
           step(dir);
         }
-        updateDial();
+        updateStylus();
       }
 
-      // Smooth auto-rotation loop
       var lastTs = performance.now();
       function raf(now) {
         var dt = Math.min(0.05, (now - lastTs) / 1000);
         lastTs = now;
         if (!paused && !dragging && events.length) {
-          addAngle(dt * 16);
+          addAngle(dt * 12);
         }
         requestAnimationFrame(raf);
       }
 
-      // Drag to rotate coaster
       function pointerAngle(ev) {
         var r = frame.getBoundingClientRect();
-        var cx = r.left + r.width / 2;
-        var cy = r.top + r.height / 2;
-        return Math.atan2(ev.clientY - cy, ev.clientX - cx) * (180 / Math.PI);
+        return Math.atan2(ev.clientY - (r.top + r.height / 2), ev.clientX - (r.left + r.width / 2)) * (180 / Math.PI);
       }
       frame.addEventListener('pointerdown', function (ev) {
         dragging = true;
@@ -456,17 +411,12 @@
       frame.addEventListener('pointercancel', endDrag);
       frame.addEventListener('wheel', function (ev) {
         ev.preventDefault();
-        addAngle(ev.deltaY * 0.18);
+        addAngle(ev.deltaY * 0.16);
       }, { passive: false });
 
-      document.getElementById('prev-btn').onclick = function () { angleDeg -= STEP_DEG; accumDeg = 0; updateDial(); step(-1); };
-      document.getElementById('next-btn').onclick = function () { angleDeg += STEP_DEG; accumDeg = 0; updateDial(); step(1); };
-      document.getElementById('dial-prev').onclick = function () { angleDeg -= STEP_DEG; accumDeg = 0; updateDial(); step(-1); };
-      document.getElementById('dial-next').onclick = function () { angleDeg += STEP_DEG; accumDeg = 0; updateDial(); step(1); };
-      document.getElementById('pause-btn').onclick = function () {
-        paused = !paused;
-        render(false);
-      };
+      document.getElementById('nav-prev').onclick = function () { angleDeg -= STEP_DEG; accumDeg = 0; updateStylus(); step(-1); };
+      document.getElementById('nav-next').onclick = function () { angleDeg += STEP_DEG; accumDeg = 0; updateStylus(); step(1); };
+      document.getElementById('pause-btn').onclick = function () { paused = !paused; render(false); };
 
       document.getElementById('btn-zh').onclick = function () {
         lang = 'zh';
@@ -481,13 +431,13 @@
         render(false);
       };
 
-      fetch('./data/events.json?v=2', { cache: 'no-cache' })
+      fetch('./data/events.json?v=3', { cache: 'no-cache' })
         .then(function (r) { return r.json(); })
         .then(function (data) {
           events = (data.events || []).slice().sort(function (a, b) { return b.number - a.number; });
           idx = 0;
           render(false);
-          updateDial();
+          updateStylus();
           requestAnimationFrame(raf);
         });
     })();

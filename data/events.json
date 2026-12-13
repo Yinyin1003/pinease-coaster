@@ -1,6 +1,30 @@
 {
-  "updatedAt": "2026-12-13T02:26:07Z",
+  "updatedAt": "2026-12-13T02:42:09Z",
   "events": [
+    {
+      "id": "024",
+      "number": 24,
+      "upcoming": true,
+      "category": "WINTER CONCERT",
+      "categoryZh": "青松音乐季",
+      "title": "Songs of Winter: A Concert of Arias & Festive Melodies",
+      "titleZh": "冬日颂歌 · 2026-27 青松音乐季",
+      "date": "2026-12-20",
+      "time": "2:30 – 4:30 PM",
+      "timeZh": "周日 14:30 – 16:30",
+      "price": "$12 – $18",
+      "priceZh": "$12 起",
+      "venue": "Saint John's in the Village, NYC",
+      "venueZh": "西村圣约翰教堂 · 218 W 11th St",
+      "guests": "Dr. Wei Jia, Dr. Shanrong Tuo, Wei Dai, Shuo Zhang, Haojie Jiang, Dr. Xiaobin Ma",
+      "guestsZh": "贾维、妥姗蓉、戴伟、张硕、蒋豪杰、马晓玢",
+      "summary": "Opera arias, vocal works, strings, piano, and festive dances—returning to the warmth of the human voice this New York winter.",
+      "summaryZh": "以人声为核心，辅以弦乐与钢琴，从巴洛克、欧洲歌剧到东方歌曲与世界舞曲，在冬日纽约寻觅源自生命的暖意。",
+      "cover": "./assets/covers/024.jpg",
+      "coverFit": "poster",
+      "ticketUrl": "https://www.zeffy.com/en-US/ticketing/songs-of-winter-a-concert-of-arias-and-festive-melodies2026-27-pinease-concert-series",
+      "url": "https://mp.weixin.qq.com/s/75muCRKGgwz7L7yWM-erIQ"
+    },
     {
       "id": "023",
       "number": 23,

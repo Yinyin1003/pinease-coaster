@@ -9,7 +9,7 @@
     typeof window !== 'undefined' && window.PINEASE_EVENTS_URL
       ? window.PINEASE_EVENTS_URL
       : null;
-  var LOCAL_FEED = './data/events.json?v=2';
+  var LOCAL_FEED = './data/events.json?v=3';
 
   function shortestAngleDiff(from, to) {
     var d = to - from;
@@ -41,11 +41,14 @@
     return candidates[mode] != null ? candidates[mode] : candidates.matrixX;
   }
 
-  function formatDate(iso) {
+  function formatDate(iso, isZh) {
     if (!iso) return '';
     var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (!m) return iso;
-    return m[1] + '.' + m[2] + '.' + m[3];
+    if (isZh) return m[1] + ' · ' + m[2] + '/' + m[3];
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var mon = months[Math.max(0, Math.min(11, parseInt(m[2], 10) - 1))];
+    return mon + ' ' + parseInt(m[3], 10) + ', ' + m[1];
   }
 
   function normalizeEvents(payload) {
@@ -60,11 +63,16 @@
         return {
           id: e.id || String(num).padStart(3, '0'),
           number: num,
-          category: e.category || 'EVENT',
-          categoryZh: e.categoryZh || e.category || '活动',
+          upcoming: Boolean(e.upcoming),
+          category: e.category || '',
+          categoryZh: e.categoryZh || '',
           title: e.title || '',
           titleZh: e.titleZh || e.title || '',
           date: e.date || '',
+          time: e.time || '',
+          timeZh: e.timeZh || '',
+          price: e.price || '',
+          priceZh: e.priceZh || '',
           venue: e.venue || '',
           venueZh: e.venueZh || e.venue || '',
           guests: e.guests || '',
@@ -72,6 +80,8 @@
           summary: e.summary || '',
           summaryZh: e.summaryZh || e.summary || '',
           cover: e.cover || '',
+          coverFit: e.coverFit || 'cover',
+          ticketUrl: e.ticketUrl || '',
           url: e.url || '',
         };
       })
@@ -115,7 +125,6 @@
       this.spinAngleOffset = null;
       this.lastUnwrappedSpin = null;
       this.accumRad = 0;
-      this.totalVisualRad = 0;
       this.lastSwitchAt = 0;
       this.startTimer = null;
       this._lostDefer = null;
@@ -124,22 +133,22 @@
 
       this.panelRoot = document.getElementById(this.data.panelId);
       if (this.panelRoot) {
+        this.plateEl = document.getElementById('event-plate');
         this.imgA = document.getElementById('event-cover-a');
         this.imgB = document.getElementById('event-cover-b');
         this.numberEl = document.getElementById('event-number');
+        this.liveEl = document.getElementById('event-live');
         this.dateEl = document.getElementById('event-date');
-        this.catEl = document.getElementById('event-cat');
-        this.progressEl = document.getElementById('event-progress');
-        this.railTopEl = document.getElementById('rail-top');
-        this.railBotEl = document.getElementById('rail-bot');
         this.titleEl = document.getElementById('event-title');
-        this.guestsEl = document.getElementById('event-guests');
-        this.summaryEl = document.getElementById('event-summary');
+        this.bylineEl = document.getElementById('event-byline');
+        this.noteEl = document.getElementById('event-note');
         this.venueEl = document.getElementById('event-venue');
+        this.progressEl = document.getElementById('event-progress');
+        this.ticketEl = document.getElementById('event-ticket');
         this.linkEl = document.getElementById('event-link');
-        this.dialStrip = document.getElementById('dial-strip');
-        this.dialTicks = document.getElementById('dial-ticks');
-        this.dialCharge = document.getElementById('dial-charge');
+        this.trackEl = document.getElementById('sheet-track');
+        this.stylusEl = document.getElementById('sheet-stylus');
+        this.fillEl = document.getElementById('sheet-track-fill');
       }
 
       var self = this;
@@ -199,7 +208,7 @@
       this.spinAngleOffset = null;
       this.lastUnwrappedSpin = null;
       this.accumRad = 0;
-      this.updateDialVisual();
+      this.updateStylus();
     },
 
     calibrateSpinMode: function (candidates) {
@@ -290,38 +299,40 @@
     },
 
     step: function (dir) {
-      this.totalVisualRad += (dir < 0 ? -1 : 1) * this.stepRad;
       this.accumRad = 0;
-      this.updateDialVisual();
-      this.pulseDial();
+      this.updateStylus();
+      this.pulseStylus();
       if (navigator.vibrate) {
-        try { navigator.vibrate(10); } catch (e) {}
+        try { navigator.vibrate(8); } catch (e) {}
       }
       this.setIndex(this.currentIndex + (dir < 0 ? -1 : 1), true);
     },
 
-    pulseDial: function () {
-      if (!this.dialStrip) return;
-      var strip = this.dialStrip;
-      strip.classList.add('is-snap');
-      setTimeout(function () { strip.classList.remove('is-snap'); }, 180);
+    pulseStylus: function () {
+      if (!this.trackEl) return;
+      var t = this.trackEl;
+      t.classList.add('is-snap');
+      setTimeout(function () { t.classList.remove('is-snap'); }, 200);
     },
 
-    updateDialVisual: function () {
-      if (this.dialTicks) {
-        var px = ((this.totalVisualRad * 54) % 50 + 50) % 50;
-        this.dialTicks.style.transform = 'translateX(' + (-px).toFixed(1) + 'px)';
+    updateStylus: function () {
+      var ratio = Math.max(-1, Math.min(1, this.accumRad / this.stepRad));
+      var posPct = 50 + ratio * 46;
+      if (this.stylusEl) {
+        this.stylusEl.style.left = posPct.toFixed(1) + '%';
       }
-      if (this.dialCharge) {
-        var ratio = Math.max(-1, Math.min(1, this.accumRad / this.stepRad));
-        var pct = Math.abs(ratio) * 50;
-        this.dialCharge.style.width = pct.toFixed(1) + '%';
-        this.dialCharge.style.left = ratio >= 0 ? '50%' : (50 - pct).toFixed(1) + '%';
-        this.dialCharge.style.opacity = pct > 2 ? '1' : '0';
+      if (this.fillEl) {
+        var w = Math.abs(ratio) * 46;
+        this.fillEl.style.width = w.toFixed(1) + '%';
+        this.fillEl.style.left = ratio >= 0 ? '50%' : (50 - w).toFixed(1) + '%';
+        this.fillEl.style.opacity = w > 1 ? '1' : '0';
       }
     },
 
-    swapCover: function (src, alt) {
+    swapCover: function (src, alt, isPoster) {
+      if (this.plateEl) {
+        this.plateEl.classList.toggle('is-poster', Boolean(isPoster));
+      }
       if (!this.imgA || !this.imgB) return;
       var cur = this._activeImgSlot === 0 ? this.imgA : this.imgB;
       var nxt = this._activeImgSlot === 0 ? this.imgB : this.imgA;
@@ -344,11 +355,11 @@
       if (!this.loaded) return;
       var e = this.events[this.currentIndex];
       if (!e) return;
-      var lang = getLang();
-      var isZh = lang === 'zh';
+      var isZh = getLang() === 'zh';
 
       if (this.panelRoot) {
         this.panelRoot.classList.toggle('is-zh', isZh);
+        this.panelRoot.classList.toggle('is-upcoming', Boolean(e.upcoming || e.ticketUrl));
         if (animate) {
           this.panelRoot.classList.remove('is-swap');
           void this.panelRoot.offsetWidth;
@@ -356,40 +367,62 @@
         }
       }
 
+      var titleTxt = isZh ? (e.titleZh || e.title) : (e.title || e.titleZh);
       if (e.cover) {
-        this.swapCover(e.cover, isZh ? e.titleZh : e.title);
+        this.swapCover(e.cover, titleTxt, e.coverFit === 'poster');
       }
 
-      if (this.numberEl) this.numberEl.textContent = 'NO. ' + e.id;
-      if (this.dateEl) this.dateEl.textContent = formatDate(e.date);
-      if (this.catEl) this.catEl.textContent = isZh ? e.categoryZh : e.category;
-      if (this.progressEl) {
-        var idxStr = String(this.currentIndex + 1).padStart(2, '0');
-        var totStr = String(this.events.length).padStart(2, '0');
-        this.progressEl.textContent = idxStr + ' / ' + totStr;
+      if (this.numberEl) this.numberEl.textContent = 'PINEASE' + e.id;
+      if (this.liveEl) {
+        if (e.upcoming || e.ticketUrl) {
+          this.liveEl.textContent = isZh ? '正在售票' : 'On Sale';
+          this.liveEl.hidden = false;
+        } else {
+          this.liveEl.hidden = true;
+        }
       }
-      if (this.railTopEl) {
-        this.railTopEl.textContent = isZh ? '青松 · 活动档案' : 'PINEASE / ARCHIVE';
+      if (this.dateEl) {
+        var dt = formatDate(e.date, isZh);
+        var tm = isZh ? e.timeZh : e.time;
+        this.dateEl.textContent = tm ? dt + ' · ' + tm : dt;
       }
-      if (this.railBotEl) {
-        this.railBotEl.textContent = isZh ? '旋转切换' : 'ROTATE';
-      }
-      if (this.titleEl) this.titleEl.textContent = isZh ? e.titleZh : e.title;
-      if (this.guestsEl) {
+      if (this.titleEl) this.titleEl.textContent = titleTxt;
+      if (this.bylineEl) {
         var g = isZh ? e.guestsZh : e.guests;
-        this.guestsEl.textContent = g;
-        this.guestsEl.hidden = !g;
+        this.bylineEl.textContent = g;
+        this.bylineEl.hidden = !g;
       }
-      if (this.summaryEl) {
-        this.summaryEl.textContent = isZh ? e.summaryZh : e.summary;
+      if (this.noteEl) {
+        this.noteEl.textContent = isZh ? e.summaryZh : e.summary;
       }
       if (this.venueEl) {
         this.venueEl.textContent = isZh ? e.venueZh : e.venue;
       }
+      if (this.progressEl) {
+        this.progressEl.textContent =
+          String(this.currentIndex + 1).padStart(2, '0') + ' / ' + String(this.events.length).padStart(2, '0');
+      }
+
+      if (this.ticketEl) {
+        if (e.ticketUrl) {
+          this.ticketEl.href = e.ticketUrl;
+          var priceTxt = isZh ? (e.priceZh || '$12 起') : (e.price || '$12+');
+          this.ticketEl.textContent = isZh ? '购票 · ' + priceTxt + ' →' : 'Tickets · ' + priceTxt + ' →';
+          this.ticketEl.hidden = false;
+        } else {
+          this.ticketEl.hidden = true;
+        }
+      }
+
       if (this.linkEl) {
         if (e.url) {
           this.linkEl.href = e.url;
-          this.linkEl.textContent = isZh ? '查看回顾 ↗' : 'ARCHIVE ↗';
+          this.linkEl.classList.toggle('sheet-link-muted', Boolean(e.ticketUrl));
+          if (e.ticketUrl) {
+            this.linkEl.textContent = isZh ? '推文' : 'Details';
+          } else {
+            this.linkEl.textContent = isZh ? '阅读回顾 →' : 'Archive →';
+          }
           this.linkEl.hidden = false;
         } else {
           this.linkEl.hidden = true;
@@ -419,8 +452,7 @@
       this.lastUnwrappedSpin = unwrapAngle(this.lastUnwrappedSpin, rawSpin);
       var delta = this.lastUnwrappedSpin - prev;
       this.accumRad += delta;
-      this.totalVisualRad += delta;
-      this.updateDialVisual();
+      this.updateStylus();
 
       if (Math.abs(this.accumRad) < this.stepRad) return;
       if (Date.now() - this.lastSwitchAt < SWITCH_COOLDOWN_MS) return;
@@ -429,9 +461,10 @@
       this.accumRad -= dir * this.stepRad;
       if (Math.abs(this.accumRad) > this.stepRad * 0.45) this.accumRad = 0;
       this.lastSwitchAt = Date.now();
-      this.pulseDial();
+      this.updateStylus();
+      this.pulseStylus();
       if (navigator.vibrate) {
-        try { navigator.vibrate(10); } catch (e) {}
+        try { navigator.vibrate(8); } catch (e) {}
       }
       this.setIndex(this.currentIndex + dir, true);
     },
