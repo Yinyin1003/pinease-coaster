@@ -44,59 +44,10 @@
     .gallery-nav {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 20px;
       font-family: var(--font-serif-en);
       font-size: 14px;
-      position: relative;
     }
-
-    .gallery-info-btn {
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: 1px solid rgba(31, 58, 46, 0.45);
-      background: transparent;
-      color: var(--pine);
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-serif-en);
-      font-style: italic;
-      font-size: 12px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .gallery-info-btn:hover,
-    .gallery-info-btn[aria-expanded="true"] {
-      background: rgba(31, 58, 46, 0.08);
-      border-color: var(--pine);
-    }
-
-    #credit-popover {
-      position: absolute;
-      top: calc(100% + 10px);
-      right: 0;
-      z-index: 40;
-      width: 250px;
-      background: var(--paper);
-      color: var(--ink);
-      padding: 13px 15px;
-      box-shadow: 0 16px 38px rgba(15, 22, 18, 0.18);
-      border: 1px solid var(--hair);
-      font-family: var(--font-sans-zh);
-      font-size: 12px;
-      line-height: 1.65;
-    }
-
-    #credit-popover.is-en { font-family: var(--font-sans-en); font-size: 11.5px; }
-    .credit-title { margin: 0 0 4px; font-family: var(--font-serif-zh); font-size: 13px; font-weight: 500; color: var(--pine); }
-    #credit-popover.is-en .credit-title { font-family: var(--font-serif-en); font-size: 14px; }
-    .credit-line { margin: 0; color: var(--ink-soft); }
-    .credit-copy { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--hair); font-family: var(--font-serif-en); font-style: italic; font-size: 11.5px; color: var(--ink-faint); }
-    #credit-popover a { color: var(--pine); text-decoration: none; border-bottom: 1px solid rgba(31, 58, 46, 0.35); }
 
     .text-toggle {
       appearance: none;
@@ -215,10 +166,17 @@
     .gallery-foot {
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
       font-family: var(--font-serif-en);
       font-style: italic;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--ink-faint);
+    }
+
+    .gallery-foot a {
+      color: inherit;
+      text-decoration: none;
     }
   </style>
 </head>
@@ -227,15 +185,9 @@
     <header class="gallery-head">
       <a href="./" aria-label="返回主界面"><img class="gallery-logo" src="./assets/brand/lockup-full-pine.svg" alt="青松 PINEASE" /></a>
       <nav class="gallery-nav">
-        <button id="info-btn" class="gallery-info-btn" type="button" aria-label="版权与项目信息" aria-expanded="false" aria-controls="credit-popover">i</button>
         <button id="btn-zh" class="text-toggle active" type="button">中文</button>
         <button id="btn-en" class="text-toggle" type="button">English</button>
         <a class="gallery-ar-link" href="./">AR Camera →</a>
-        <aside id="credit-popover" class="hidden" role="dialog" aria-label="Credits">
-          <p id="credit-title" class="credit-title">青松 PINEASE · 纪念杯垫</p>
-          <p id="credit-author" class="credit-line">设计与交互：<a href="https://www.yinyinzhou.com" target="_blank" rel="noopener">Yinyin Zhou</a></p>
-          <p class="credit-copy">© 2026 <a href="https://www.yinyinzhou.com" target="_blank" rel="noopener">Yinyin Zhou</a>. All rights reserved.</p>
-        </aside>
       </nav>
     </header>
 
@@ -304,8 +256,8 @@
     </main>
 
     <footer class="gallery-foot">
-      <span>Community · Culture · Connection</span>
-      <span>Pinease, New York</span>
+      <span>Community · Culture · Connection · Pinease, New York</span>
+      <span>© 2026 <a href="https://www.yinyinzhou.com" target="_blank" rel="noopener">Yinyin Zhou</a>. All rights reserved.</span>
     </footer>
   </div>
 
@@ -574,49 +526,18 @@
       });
       pauseBtn.onclick = function () { paused = !paused; render(false); };
 
-      var infoBtn = document.getElementById('info-btn');
-      var creditPopover = document.getElementById('credit-popover');
-      var creditTitle = document.getElementById('credit-title');
-      var creditAuthor = document.getElementById('credit-author');
-
-      function setCreditOpen(open) {
-        creditPopover.classList.toggle('hidden', !open);
-        infoBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      }
-
-      function syncCreditLang() {
-        var isZh = lang === 'zh';
-        creditPopover.classList.toggle('is-en', !isZh);
-        creditTitle.textContent = isZh ? '青松 PINEASE · 纪念杯垫' : 'PINEASE · Commemorative Coaster';
-        creditAuthor.innerHTML = isZh
-          ? '设计与交互：<a href="https://www.yinyinzhou.com" target="_blank" rel="noopener">Yinyin Zhou</a>'
-          : 'Design &amp; AR by <a href="https://www.yinyinzhou.com" target="_blank" rel="noopener">Yinyin Zhou</a>';
-      }
-
-      infoBtn.onclick = function (ev) {
-        ev.stopPropagation();
-        setCreditOpen(creditPopover.classList.contains('hidden'));
-      };
-      creditPopover.onclick = function (ev) { ev.stopPropagation(); };
-      document.addEventListener('click', function () {
-        if (!creditPopover.classList.contains('hidden')) setCreditOpen(false);
-      });
-
       document.getElementById('btn-zh').onclick = function () {
         lang = 'zh';
         this.classList.add('active');
         document.getElementById('btn-en').classList.remove('active');
-        syncCreditLang();
         render(false);
       };
       document.getElementById('btn-en').onclick = function () {
         lang = 'en';
         this.classList.add('active');
         document.getElementById('btn-zh').classList.remove('active');
-        syncCreditLang();
         render(false);
       };
-      syncCreditLang();
 
       fetch('./data/events.json?v=5', { cache: 'no-cache' })
         .then(function (r) { return r.json(); })
