@@ -524,6 +524,30 @@
         if (ev.key === 'ArrowLeft') { angleDeg -= STEP_DEG; accumDeg = 0; updateStylus(); step(-1); }
         if (ev.key === 'ArrowRight') { angleDeg += STEP_DEG; accumDeg = 0; updateStylus(); step(1); }
       });
+
+      // Touch swipe left / right on the print sheet for mobile browsing
+      (function () {
+        var sx = 0, sy = 0, trackingSwipe = false;
+        panel.addEventListener('touchstart', function (ev) {
+          if (ev.touches.length !== 1 || panel.classList.contains('is-locked')) { trackingSwipe = false; return; }
+          sx = ev.touches[0].clientX;
+          sy = ev.touches[0].clientY;
+          trackingSwipe = true;
+        }, { passive: true });
+        panel.addEventListener('touchend', function (ev) {
+          if (!trackingSwipe || !ev.changedTouches.length) return;
+          trackingSwipe = false;
+          var dx = ev.changedTouches[0].clientX - sx;
+          var dy = ev.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+          var dir = dx < 0 ? 1 : -1;
+          angleDeg += dir * STEP_DEG;
+          accumDeg = 0;
+          updateStylus();
+          step(dir);
+        }, { passive: true });
+        panel.addEventListener('touchcancel', function () { trackingSwipe = false; }, { passive: true });
+      })();
       pauseBtn.onclick = function () { paused = !paused; render(false); };
 
       document.getElementById('btn-zh').onclick = function () {

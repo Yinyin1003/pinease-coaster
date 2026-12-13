@@ -593,6 +593,29 @@
         if (ev.key === 'ArrowRight') window.__PINEASE_AR_CTRL.step(1);
       });
 
+      // Touch swipe left / right on the print sheet to flip events on mobile
+      (function () {
+        var sx = 0, sy = 0, trackingSwipe = false;
+        panel.addEventListener('touchstart', function (ev) {
+          if (ev.touches.length !== 1) { trackingSwipe = false; return; }
+          if (panel.classList.contains('is-locked')) { trackingSwipe = false; return; }
+          sx = ev.touches[0].clientX;
+          sy = ev.touches[0].clientY;
+          trackingSwipe = true;
+        }, { passive: true });
+        panel.addEventListener('touchend', function (ev) {
+          if (!trackingSwipe || !ev.changedTouches.length) return;
+          trackingSwipe = false;
+          var dx = ev.changedTouches[0].clientX - sx;
+          var dy = ev.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+          if (window.__PINEASE_AR_CTRL) {
+            window.__PINEASE_AR_CTRL.step(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+        panel.addEventListener('touchcancel', function () { trackingSwipe = false; }, { passive: true });
+      })();
+
       applyLangChrome();
     })();
   </script>
