@@ -30,7 +30,7 @@ html, body {
   text-rendering: optimizeLegibility;
 }
 
-.hidden { display: none !important; }
+.hidden, [hidden] { display: none !important; }
 
 /* ---- Editorial Print Sheet (shared by AR & gallery preview) ---- */
 .sheet {
