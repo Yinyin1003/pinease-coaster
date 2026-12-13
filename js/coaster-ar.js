@@ -255,15 +255,9 @@
         this.currentIndex = 1;
       }
       this.resetSpinCalibration();
-      if (this.targetVisible) {
-        if (this.scanningEl) this.scanningEl.classList.add('hidden');
-        this.showPanel();
-        this.renderCurrent(true);
-      } else {
-        // User clicked "browse archive" while not pointing at coaster → show scanning ring ready to rotate
-        this.hidePanel();
-        if (this.scanningEl) this.scanningEl.classList.remove('hidden');
-      }
+      if (this.scanningEl) this.scanningEl.classList.add('hidden');
+      this.showPanel();
+      this.renderCurrent(true);
     },
 
     resetSpinCalibration: function () {
@@ -347,19 +341,12 @@
 
     onLost: function () {
       this.targetVisible = false;
+      this.tracking = false;
       if (this.startTimer) {
         clearTimeout(this.startTimer);
         this.startTimer = null;
       }
-      // Never hide while viewer is reading/buying tickets on the Upcoming screen
-      if (this.mode === 'upcoming') return;
-      var self = this;
-      if (this._lostDefer) clearTimeout(this._lostDefer);
-      this._lostDefer = setTimeout(function () {
-        self._lostDefer = null;
-        if (self.targetVisible || self.mode === 'upcoming') return;
-        self.pause();
-      }, LOST_HIDE_MS);
+      // Keep the sheet visible even after the user moves the phone away from the coaster
     },
 
     setIndex: function (idx, animate) {
@@ -372,7 +359,10 @@
     },
 
     step: function (dir) {
-      if (this.mode !== 'archive') return;
+      if (!this.loaded || !this.carouselEvents.length) return;
+      if (this.mode !== 'archive') {
+        this.mode = 'archive';
+      }
       this.accumRad = 0;
       this.updateStylus();
       this.pulseStylus();
@@ -505,7 +495,7 @@
       if (this.pagerEl) this.pagerEl.hidden = isLocked;
       if (this.archiveJumpEl) {
         this.archiveJumpEl.hidden = !isLocked;
-        this.archiveJumpEl.textContent = isZh ? '看以往活动（可旋转） →' : 'Browse archive (rotate) →';
+        this.archiveJumpEl.textContent = isZh ? '看以往活动 →' : 'Past events →';
       }
 
       if (this.progressEl && !isLocked) {

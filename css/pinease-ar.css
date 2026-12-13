@@ -42,7 +42,9 @@ html, body {
   box-shadow: 0 24px 60px rgba(15, 22, 18, 0.32);
   transition: opacity 240ms var(--ease);
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Subtle cotton paper grain via SVG noise */
@@ -147,7 +149,8 @@ html, body {
   padding: 2px 0;
   font-family: var(--font-serif-en);
   font-style: italic;
-  font-size: 13px;
+  font-size: 12.5px;
+  white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: color 140ms var(--ease), border-color 140ms var(--ease);
@@ -246,15 +249,18 @@ html, body {
 /* Photograph — native 1.28:1 gallery plate so archive photos never crop people */
 .sheet-plate {
   position: relative;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   width: 100%;
   aspect-ratio: 1.28 / 1;
+  max-height: 42dvh;
+  min-height: 150px;
   background: var(--paper-warm);
   overflow: hidden;
 }
 
 .sheet-plate.is-poster {
-  aspect-ratio: 1 / 1.08;
+  aspect-ratio: 1 / 1.02;
+  max-height: 44dvh;
   background: var(--paper);
 }
 
@@ -331,11 +337,11 @@ html, body {
 
 /* Editorial typography well */
 .sheet-copy {
-  flex: 0.9 0 auto;
-  padding-top: 4px;
+  flex: 0 0 auto;
+  padding-top: 2px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .sheet-title {
@@ -416,46 +422,66 @@ html, body {
 
 /* Colophon / Actions at bottom of print sheet */
 .sheet-foot {
-  margin-top: 10px;
-  padding-top: 10px;
+  flex: 0 0 auto;
+  margin-top: 8px;
+  padding-top: 9px;
   border-top: 1px solid var(--hair);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .sheet-pager {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: var(--ink-faint);
+  gap: 5px;
+  flex-shrink: 0;
+  color: var(--ink-soft);
   font-family: var(--font-serif-en);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   user-select: none;
 }
 
 .sheet-nav-btn {
   appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--ink-soft);
-  padding: 4px 6px;
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.38);
+  color: var(--ink);
+  min-width: 28px;
+  height: 28px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-serif-en);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: color 140ms var(--ease);
+  transition: color 140ms var(--ease), background 140ms var(--ease), border-color 140ms var(--ease);
 }
 
-.sheet-nav-btn:hover,
-.sheet-nav-btn:active { color: var(--ink); }
+.sheet-nav-btn:hover {
+  border-color: var(--pine);
+  color: var(--pine);
+}
+
+.sheet-nav-btn:active {
+  background: var(--paper-warm);
+  border-color: var(--pine);
+}
 
 .sheet-actions {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 9px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .sheet-link {
@@ -465,7 +491,8 @@ html, body {
   padding-bottom: 1px;
   font-family: var(--font-serif-en);
   font-style: italic;
-  font-size: 13px;
+  font-size: 12.5px;
+  white-space: nowrap;
   transition: color 140ms var(--ease), border-color 140ms var(--ease);
 }
 
@@ -473,7 +500,7 @@ html, body {
   font-family: var(--font-sans-zh);
   font-style: normal;
   font-size: 12px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
 }
 
 .sheet-link:hover {
@@ -490,16 +517,18 @@ html, body {
 .sheet-ticket {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   background: var(--vermilion);
   color: var(--paper);
   text-decoration: none;
-  padding: 7px 13px;
+  padding: 7px 11px;
   font-family: var(--font-sans-en);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background 150ms var(--ease), transform 100ms var(--ease);
 }
 
@@ -507,8 +536,18 @@ html, body {
   font-family: var(--font-sans-zh);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: none;
+}
+
+@media (max-height: 740px) {
+  .sheet { padding: 11px 14px 12px; }
+  .sheet-modes { padding-bottom: 7px; margin-bottom: 7px; }
+  .sheet-top { padding-bottom: 7px; }
+  .sheet-plate { max-height: 36dvh; min-height: 135px; }
+  .sheet-plate.is-poster { max-height: 38dvh; }
+  .sheet-track { height: 13px; flex-basis: 13px; }
+  .sheet-foot { margin-top: 6px; padding-top: 7px; }
 }
 
 .sheet-ticket:hover { background: var(--vermilion-deep); }

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/pinease-ar.css?v=11" />
+  <link rel="stylesheet" href="./css/pinease-ar.css?v=12" />
   <style>
     body {
       min-height: 100vh;
@@ -399,7 +399,7 @@
 
         pagerEl.hidden = isLocked;
         archiveJumpEl.hidden = !isLocked;
-        archiveJumpEl.textContent = isZh ? '看以往活动（可旋转） →' : 'Browse archive (rotate) →';
+        archiveJumpEl.textContent = isZh ? '看以往活动 →' : 'Past events →';
 
         if (!isLocked) {
           document.getElementById('event-progress').textContent =
@@ -441,7 +441,8 @@
       }
 
       function step(dir) {
-        if (mode !== 'archive' || !carouselEvents.length) return;
+        if (!carouselEvents.length) return;
+        if (mode !== 'archive') mode = 'archive';
         idx = (idx + dir + carouselEvents.length) % carouselEvents.length;
         track.classList.add('is-snap');
         setTimeout(function () { track.classList.remove('is-snap'); }, 200);
@@ -504,6 +505,10 @@
 
       document.getElementById('nav-prev').onclick = function () { angleDeg -= STEP_DEG; accumDeg = 0; updateStylus(); step(-1); };
       document.getElementById('nav-next').onclick = function () { angleDeg += STEP_DEG; accumDeg = 0; updateStylus(); step(1); };
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowLeft') { angleDeg -= STEP_DEG; accumDeg = 0; updateStylus(); step(-1); }
+        if (ev.key === 'ArrowRight') { angleDeg += STEP_DEG; accumDeg = 0; updateStylus(); step(1); }
+      });
       pauseBtn.onclick = function () { paused = !paused; render(false); };
 
       document.getElementById('btn-zh').onclick = function () {
